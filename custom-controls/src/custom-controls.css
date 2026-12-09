@@ -1,0 +1,29 @@
+.customControls {
+    display: block;
+    box-sizing: border-box;
+    margin-block: .35rem;
+    --cc-focus: #60a5fa;
+    --cc-text: #172033;
+    --cc-input-bg: #fff;
+    --cc-chart-bar: #3985d6;
+    --cc-chart-axis: #cbd5e1;
+}
+
+.customControls[hidden] {
+    display: none !important;
+}
+
+/* El hidden participa en FormData, pero no ocupa espacio visual. */
+.customControls > input.cc-value {
+    display: none !important;
+}
+
+.customControls:focus-within {
+    outline-color: var(--cc-focus);
+}
+
+@media (max-width: 600px) {
+    .customControls {
+        max-width: 100%;
+    }
+}

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Demo CustomControls</title>
+    <link rel="stylesheet" href="../src/custom-controls.css">
+    <style>
+        body { max-width: 900px; margin: 2rem auto; padding: 0 1rem; font: 16px/1.5 system-ui; color:#172033; }
+        label { display:block; margin-top:1rem; font-weight:600; }
+        button { margin: .5rem .35rem .5rem 0; padding:.55rem .8rem; cursor:pointer; }
+        pre { padding:1rem; background:#f1f5f9; overflow:auto; border-radius:.4rem; }
+        .two-col { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+        @media(max-width:650px) { .two-col { grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+    <h1>CustomControls</h1>
+    <form id="demoForm">
+        <label>Nombre</label>
+        <cc-input name="Nombre" placeholder="Nombre completo" required></cc-input>
+
+        <div class="two-col">
+            <div>
+                <label>Edad</label>
+                <cc-number name="Edad" min="0" max="120" value="30"></cc-number>
+            </div>
+            <div>
+                <label>Fecha</label>
+                <cc-date name="Fecha"></cc-date>
+            </div>
+        </div>
+
+        <label>Tipo</label>
+        <cc-select name="Tipo">
+            <option value="">Seleccione...</option>
+            <option value="1">Opción 1</option>
+            <option value="2">Opción 2</option>
+        </cc-select>
+
+        <label><cc-checkbox name="Activo" true-value="S" false-value="N" value="S">Registro activo</cc-checkbox></label>
+
+        <label>Observaciones</label>
+        <cc-textarea name="Observaciones" rows="4"></cc-textarea>
+
+        <h2>Grid</h2>
+        <cc-grid name="Detalle" actions="add,delete" sortable filterable pageable editable selection-mode="multiple" page-size="5"></cc-grid>
+
+        <h2>Chart</h2>
+        <cc-chart name="Grafica" title="Ventas por mes"></cc-chart>
+
+        <button type="submit">Enviar formulario</button>
+        <button type="button" id="showJson">Mostrar JSON</button>
+    </form>
+
+    <h2>Datos</h2>
+    <pre id="output">Sin datos todavía.</pre>
+
+    <script type="module">
+        import { CustomControls } from "../src/custom-controls.js";
+
+        const grid = document.querySelector("cc-grid");
+        grid.setColumns([
+            { field: "producto", text: "Producto" },
+            { field: "cantidad", text: "Cantidad", type: "number" },
+            { field: "precio", text: "Precio", type: "number" }
+        ]);
+        grid.setValue([
+            { producto: "Producto A", cantidad: 2, precio: 125 },
+            { producto: "Producto B", cantidad: 1, precio: 300 }
+        ]);
+
+        const chart = document.querySelector("cc-chart");
+        chart.setFields("mes", "ventas");
+        chart.setChartType("column");
+        chart.setValue([
+            { mes: "Ene", ventas: 120 },
+            { mes: "Feb", ventas: 180 },
+            { mes: "Mar", ventas: 145 },
+            { mes: "Abr", ventas: 220 }
+        ]);
+
+        const output = document.querySelector("#output");
+        document.querySelector("#showJson").addEventListener("click", () => {
+            output.textContent = JSON.stringify(CustomControls.serialize(), null, 2);
+        });
+
+        document.querySelector("#demoForm").addEventListener("submit", event => {
+            event.preventDefault();
+            if (!CustomControls.validate()) {
+                output.textContent = "Revisa los campos obligatorios.";
+                return;
+            }
+            output.textContent = JSON.stringify(
+                Object.fromEntries(new FormData(event.currentTarget)),
+                null,
+                2
+            );
+        });
+    </script>
+</body>
+</html>
