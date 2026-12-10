@@ -1,33 +1,102 @@
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-		<meta http-equiv="Pragma" content="no-cache" />
-		<meta http-equiv="Expires" content="0" />
+<html lang="es">
+<head>
+	<base target="_top" />
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+	<meta http-equiv="Pragma" content="no-cache" />
+	<meta http-equiv="Expires" content="0" />
+	<title>Informes Cong. Jardines de Andalucía</title>
+	<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+	<link rel="stylesheet" href="styles.css" />
+	<link rel="stylesheet" href="./custom-controls/src/custom-controls.css" />
+	<script type="module" src="index.js"></script>
+</head>
 
-		<title>Informes Cong. Jardines de Andalucía</title>
-	</head>
-	<body style="margin: 0;padding: 0;overflow: clip;">
-		<iframe style="width: 100%; height: 100vh; height: 100dvh; border: none;"></iframe>
-		<script>
-			document.getElementsByTagName("iframe")[0].src = "https://script.google.com/macros/s/AKfycbzQu2TK42N7rTFnUuDQUsLZObNRZ9IWhec2oGCXqCuAas8xLJ0Qgl_9p-0XEyaN5U31/exec" + window.location.search;
-			window.addEventListener('message', function(event) {
-			  // Por seguridad, verifica que el mensaje venga de Google
-			  if (event.origin.includes('googleusercontent.com') || event.origin.includes('https://google.com')) {
-				
-				if (event.data && event.data.accion === 'recargar_app') {
-				  // Opción A: Recargar toda la página externa
-				  window.location.reload(true);
-				  
-				  // Opción B: Solo actualizar el iframe añadiendo un parámetro para romper caché
-				  // const iframe = document.getElementById('mi-iframe');
-				  // iframe.src = iframe.src.split('?')[0] + '?t=' + Date.now();
-				}
-			  }
-			});
-		</script>
-	</body>
+<body>
+	<a href="https://www.dropbox.com/scl/fi/uzi41ixeaih6qrfgkypxp/app-release.apk?rlkey=bhgcnlw3ogl4o5maruat1sbl1&dl=0"
+	   download
+     style="display: none"
+	   class="btn-apk-small">
+		<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+			<path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993.0001.5511-.4482.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.2439 13.8533 7.8508 12 7.8508s-3.5902.3931-5.1367 1.0989L4.841 5.4467a.4161.4161 0 00-.5677-.1521.4157.4157 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3435-4.1021-2.6892-7.5743-6.1185-9.4396" />
+		</svg>
+	</a>
+  <form id="form">
+	  <div class="wrap">
+			<h1>
+				<span>
+					Informes<span id="grupo-fijo" style="display: none"></span>
+				</span>
+			</h1>
+			<p class="sub">
+				Cong. Jardines de Andalucía · Informes mensuales por grupo
+			</p>
+
+			<div class="card">
+				<div class="row">
+					<div class="field" id="grupo-wrap" style="display: none">
+						<label for="grupo">Grupo</label>
+						<cc-select name="grupo" id="grupo"></cc-select>
+						<div class="hint">
+							Grupos reportados: <span id="grupos-reportados"></span>
+						</div>
+					</div>
+					<div class="field">
+						<label for="mes">Mes del informe</label>
+						<cc-date type="month" name="mes" id="mes"></cc-date>
+						<div class="hint">
+							Envía el informe del grupo durante los primeros 10 a 15 días del mes
+						</div>
+						<div class="hint" id="mes-actual-hint" style="display: none">
+							Ahora toca reportar <b id="mes-actual-txt"></b>.
+							<button class="linkish" type="button" id="volver-mes">
+								Volver a ese mes
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="msg" role="status" aria-live="polite"></div>
+			<div id="contenido">
+				<div class="loader"></div>
+			</div>
+			<div id="guardar-wrap"
+				 style="margin: 18px 0 32px; display: flex; justify-content: flex-end">
+    		<div id="msg-guardar" role="status" aria-live="polite"></div>
+				<button type="button" id="guardar">
+          Guardar informes
+        </button>
+			</div>
+      <iframe style="display: hidden; visibility: hidden; width: 0; height: 0;" src="https://script.google.com/macros/s/AKfycbxHJdnq5Wll4Crm9s96Ad3NFjtsGdLFWGuu56HijRVGUBgKZTxqL5Iidjh6vUnCbF7I/exec"></iframe>
+  	</div>
+  </form>
+	<script>
+		(function () {
+			const esAndroid = /Android/i.test(navigator.userAgent);
+			const elApp = document.querySelector(".btn-apk-small");
+			let ultimoScroll = 0;
+			if (esAndroid && elApp)
+				elApp.style.display = "";
+
+			if (esAndroid) {
+				document.addEventListener("touchstart", (e) => {
+          ultimoScroll = e.touches[0].clientY;
+        }, { passive: true });
+				document.addEventListener("touchmove", (e) => {
+          const scrollActual = e.touches[0].clientY;
+          // Si baja y ya pasó los 100px desde arriba, se oculta
+          if (scrollActual < ultimoScroll && scrollActual > 100) {
+            elApp.classList.add("oculto");
+          } else {
+            // Si sube, vuelve a aparecer
+            elApp.classList.remove("oculto");
+          }
+        }, { passive: true });
+			}
+		})();
+	</script>
+</body>
 </html>

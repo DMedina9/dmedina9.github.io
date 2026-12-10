@@ -33,6 +33,8 @@ export class CCGrid extends CustomControl {
         this._pageSize = 10;
         this._actions = { add: false, delete: false };
         this._optionsInitialized = false;
+        // Estado visual calculado por fila/columna; no se mezcla con los datos serializados.
+        this._dependencyState = new WeakMap();
     }
 
     connectedCallback() {
@@ -78,12 +80,13 @@ export class CCGrid extends CustomControl {
             table { width:100%; border-collapse:collapse; font:inherit; }
             th, td { padding:.45rem .6rem; border-bottom:1px solid #e2e8f0; text-align:left; vertical-align:middle; }
             th { background:#f1f5f9; font-weight:600; white-space:nowrap; }
+            td[hidden] { display:none !important; }
             th[data-sort] { cursor:pointer; user-select:none; }
             th[data-sort]:hover { background:#e8eef6; }
             .filter-row th { padding:.3rem; background:#f8fafc; }
             .column-filter { width:100%; min-width:4.5rem; padding:.35rem; border:1px solid #d5dbe5; border-radius:.25rem; font:inherit; }
-            td input.cell-editor { width:100%; min-width:4rem; padding:.35rem; border:1px solid transparent; border-radius:.2rem; background:transparent; color:inherit; font:inherit; }
-            td input.cell-editor:focus { border-color:#60a5fa; outline:0; background:white; color:#172033; }
+            td input.cell-editor, td select.cell-editor { width:100%; min-width:4rem; padding:.35rem; border:1px solid transparent; border-radius:.2rem; background:transparent; color:inherit; font:inherit; }
+            td input.cell-editor:focus, td select.cell-editor:focus { border-color:#60a5fa; outline:0; background:white; color:#172033; }
             .actions-cell, .selection-cell { width:1%; white-space:nowrap; }
             button, select { cursor:pointer; padding:.4rem .65rem; border:1px solid #cbd5e1; border-radius:.3rem; background:#fff; color:#172033; font:inherit; }
             button:disabled, select:disabled { opacity:.5; cursor:not-allowed; }
@@ -94,6 +97,77 @@ export class CCGrid extends CustomControl {
             .empty { padding:1.2rem; text-align:center; color:#64748b; }
             :host([disabled]) button, :host([disabled]) input, :host([disabled]) select { pointer-events:none; opacity:.55; }
             @media(max-width:520px) { .grid-footer { align-items:flex-start; flex-direction:column; } }
+
+            /* En móvil cada registro se presenta como una tarjeta independiente. */
+            @media(max-width:640px) {
+                .grid-wrap { overflow:visible; border:0; border-radius:0; }
+                table, tbody { display:block; width:100%; }
+                thead { display:none; }
+                tbody { display:grid; gap:.75rem; }
+                tbody tr[data-index] {
+                    display:grid;
+                    grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);
+                    gap:.15rem .85rem;
+                    padding:.65rem .8rem;
+                    border:1px solid #dbe2ea;
+                    border-radius:.65rem;
+                    background:var(--cc-input-bg, #fff);
+                    box-shadow:0 1px 2px rgb(15 23 42 / 5%);
+                }
+                tbody tr[data-index] td {
+                    display:flex;
+                    align-items:flex-start;
+                    justify-content:space-between;
+                    gap:.6rem;
+                    min-width:0;
+                    padding:.45rem 0;
+                    border:0;
+                    border-bottom:1px solid #eef2f6;
+                    overflow-wrap:anywhere;
+                    text-align:right;
+                }
+                tbody tr[data-index] td::before {
+                    content:attr(data-label);
+                    flex:0 0 auto;
+                    max-width:48%;
+                    color:#64748b;
+                    font-size:.82em;
+                    font-weight:600;
+                    text-align:left;
+                }
+                tbody tr[data-index] td:last-child { border-bottom:0; }
+                tbody tr[data-index] td.selection-cell,
+                tbody tr[data-index] td.actions-cell {
+                    grid-column:1 / -1;
+                    justify-content:flex-start;
+                    align-items:center;
+                    text-align:left;
+                }
+                tbody tr[data-index] td.selection-cell::before { content:"Seleccionar"; }
+                tbody tr[data-index] td.actions-cell::before { content:"Acciones"; }
+                tbody tr[data-index] td.selection-cell input { margin:0; }
+                tbody tr[data-index] td.actions-cell button { margin-left:auto; }
+                td input.cell-editor, td select.cell-editor {
+                    flex:1 1 auto;
+                    width:1%;
+                    min-width:0;
+                    max-width:65%;
+                    padding:.35rem .4rem;
+                    border-color:#dbe2ea;
+                    background:#fff;
+                    text-align:right;
+                }
+                tbody tr:has(td.empty) { display:block; }
+                tbody tr td.empty { display:block; text-align:center; }
+                tbody tr td.empty::before { content:none; }
+                .grid-search { max-width:none; flex-basis:100%; }
+                .grid-toolbar > button { flex:1 1 auto; }
+                .actions-cell, .selection-cell { width:inherit; }
+            }
+            @media(max-width:550px) {
+                tbody tr[data-index] { grid-template-columns:minmax(0, 1fr); }
+                tbody tr[data-index] td { grid-column:1 / -1; }
+            }
         </style>
         <div class="grid-toolbar">
             <input class="grid-search" type="search" placeholder="Buscar..." aria-label="Buscar en la tabla">
@@ -159,6 +233,16 @@ export class CCGrid extends CustomControl {
             this._commitValue();
         });
         this._tbody.addEventListener("change", event => {
+            const editor = event.target.closest("[data-field]");
+            if (editor && this.editable && !this.hasAttribute("readonly")) {
+                const index = Number(editor.closest("tr[data-index]")?.dataset.index);
+                this._readRowsFromDOM();
+                if (Number.isInteger(index) && this._rows[index]) {
+                    this._applyDependencies(this._rows[index], index, editor.dataset.field);
+                    this._commitValue();
+                    this._renderBody();
+                }
+            }
             const checkbox = event.target.closest("[data-select-index]");
             if (checkbox) this._toggleSelection(Number(checkbox.dataset.selectIndex), checkbox.checked);
         });
@@ -179,12 +263,16 @@ export class CCGrid extends CustomControl {
 
     setColumns(columns = []) {
         this.columns = columns.map(column => ({ sortable: true, filterable: true, ...column }));
+        this._initializeDependencies();
         this._renderView();
         return this;
     }
 
     setOptions(options = {}) {
-        if (options.columns) this.columns = options.columns.map(column => ({ sortable: true, filterable: true, ...column }));
+        if (options.columns) {
+            this.columns = options.columns.map(column => ({ sortable: true, filterable: true, ...column }));
+            this._initializeDependencies();
+        }
         for (const key of ["sortable", "filterable", "pageable", "editable"]) {
             if (key in options) this[key] = !!options[key];
         }
@@ -336,6 +424,7 @@ export class CCGrid extends CustomControl {
             if (this.selectionMode !== "none") {
                 const td = document.createElement("td");
                 td.className = "selection-cell";
+                td.dataset.label = "Seleccionar";
                 const checkbox = document.createElement("input");
                 checkbox.type = this.selectionMode === "single" ? "radio" : "checkbox";
                 checkbox.name = `${this.getName() || "cc-grid"}-selection`;
@@ -346,25 +435,48 @@ export class CCGrid extends CustomControl {
             }
             for (const column of this.columns) {
                 const td = document.createElement("td");
+                td.dataset.label = column.text ?? column.title ?? column.field;
                 const value = data[column.field] ?? "";
+                const state = this._getDependencyState(data, column.field);
+                td.hidden = state.visible === false;
                 if (this.editable && !this.hasAttribute("readonly")) {
-                    const input = document.createElement("input");
-                    input.className = "cell-editor";
-                    input.dataset.field = column.field;
-                    input.type = column.type === "number" ? "number" : "text";
-                    input.value = value;
-                    input.disabled = this.hasAttribute("disabled");
-                    if (column.min != null) input.min = column.min;
-                    if (column.max != null) input.max = column.max;
-                    td.appendChild(input);
+                    let editor;
+                    if (column.type === "select") {
+                        editor = document.createElement("select");
+                        const placeholder = document.createElement("option");
+                        placeholder.value = "";
+                        placeholder.textContent = column.placeholder || "Seleccione...";
+                        editor.appendChild(placeholder);
+                        const options = this._getColumnOptions(data, column);
+                        for (const option of options) {
+                            const item = document.createElement("option");
+                            item.value = String(option.value ?? option.id ?? "");
+                            item.textContent = String(option.label ?? option.text ?? option.value ?? option.id ?? "");
+                            editor.appendChild(item);
+                        }
+                        editor.value = String(value);
+                    } else {
+                        editor = document.createElement("input");
+                        editor.type = column.type === "number" ? "number" : (column.type || "text");
+                        editor.value = value;
+                    }
+                    editor.className = "cell-editor";
+                    editor.dataset.field = column.field;
+                    editor.disabled = this.hasAttribute("disabled") || state.enabled === false;
+                    editor.required = state.required === true;
+                    if (column.min != null) editor.min = column.min;
+                    if (column.max != null) editor.max = column.max;
+                    if (column.placeholder && editor.tagName === "INPUT") editor.placeholder = column.placeholder;
+                    td.appendChild(editor);
                 } else {
-                    td.textContent = String(value);
+                    td.textContent = this._displayValue(data, column, value);
                 }
                 tr.appendChild(td);
             }
             if (this._actions.delete) {
                 const td = document.createElement("td");
                 td.className = "actions-cell";
+                td.dataset.label = "Acciones";
                 const button = document.createElement("button");
                 button.type = "button";
                 button.className = "danger";
@@ -462,6 +574,40 @@ export class CCGrid extends CustomControl {
         return this;
     }
 
+    validate() {
+        if (!super.validate()) return false;
+        return this._rows.every(row => this.columns.every(column => {
+            const state = this._getDependencyState(row, column.field);
+            if (!state.required || state.visible === false) return true;
+            const value = row[column.field];
+            return value !== "" && value !== null && value !== undefined;
+        }));
+    }
+
+    setCellValue(rowIndex, field, value) {
+        const row = this._rows[rowIndex];
+        const column = this.columns.find(item => item.field === field);
+        if (!row || !column) return this;
+        row[field] = column.type === "number" && value !== "" && value != null
+            ? Number(value) : (value ?? "");
+        this._applyDependencies(row, rowIndex, field);
+        this._commitValue();
+        this._renderView();
+        return this;
+    }
+
+    refreshDependencies(rowIndex = null) {
+        if (rowIndex == null) {
+            this._initializeDependencies();
+        } else if (this._rows[rowIndex]) {
+            this._seedDependencyState(this._rows[rowIndex]);
+            this._applyDependencies(this._rows[rowIndex], rowIndex);
+        }
+        this._commitValue();
+        this._renderView();
+        return this;
+    }
+
     getValueFromEditor() { return this._rows.map(row => ({ ...row })); }
     getValue() { return this._rows.map(row => ({ ...row })); }
 
@@ -469,9 +615,131 @@ export class CCGrid extends CustomControl {
         this._rows = Array.isArray(value) ? value.map(row => ({ ...row })) : [];
         this._selected.clear();
         this._page = 1;
+        this._initializeDependencies();
         this._commitValue(false);
         this._renderView();
         return this;
+    }
+
+    /**
+     * Inicializa reglas por fila. Las dependencias se declaran en cada columna:
+     * dependsOn: { field, options, value, visible, enabled, required, handler }.
+     */
+    _initializeDependencies() {
+        this._dependencyState = new WeakMap();
+        for (let index = 0; index < this._rows.length; index++) {
+            const row = this._rows[index];
+            this._seedDependencyState(row);
+            this._applyDependencies(row, index);
+        }
+    }
+
+    _seedDependencyState(row) {
+        for (const column of this.columns) {
+            this._setDependencyState(row, column.field, {
+                visible: column.visible !== false,
+                enabled: column.enabled !== false,
+                required: column.required === true,
+                options: null
+            });
+        }
+    }
+
+    _getDependencyState(row, field) {
+        const states = this._dependencyState.get(row);
+        return states?.get(field) || { visible: true, enabled: true, required: false, options: null };
+    }
+
+    _setDependencyState(row, field, patch) {
+        let states = this._dependencyState.get(row);
+        if (!states) this._dependencyState.set(row, states = new Map());
+        const current = states.get(field) || { visible: true, enabled: true, required: false, options: null };
+        states.set(field, { ...current, ...patch });
+    }
+
+    _resolveDependency(spec, context, fallback) {
+        if (typeof spec === "function") return spec(context);
+        if (spec && typeof spec === "object" && !Array.isArray(spec)) {
+            const key = String(context.value ?? "");
+            return Object.prototype.hasOwnProperty.call(spec, key) ? spec[key] : fallback;
+        }
+        return spec === undefined ? fallback : spec;
+    }
+
+    _getColumnOptions(row, column) {
+        const state = this._getDependencyState(row, column.field);
+        if (Array.isArray(state.options)) return state.options;
+        const options = typeof column.options === "function"
+            ? column.options({ row, value: row[column.field], grid: this, field: column.field })
+            : column.options;
+        return Array.isArray(options) ? options : [];
+    }
+
+    _displayValue(row, column, value) {
+        if (column.type !== "select") return String(value ?? "");
+        const option = this._getColumnOptions(row, column).find(item => String(item.value ?? item.id ?? "") === String(value ?? ""));
+        return option ? String(option.label ?? option.text ?? option.value ?? option.id ?? "") : String(value ?? "");
+    }
+
+    _applyDependencies(row, rowIndex, changedField = null) {
+        if (!row || !this.columns.length) return;
+        const queue = changedField ? [changedField] : this.columns.map(column => column.field);
+        const processed = new Set();
+        let steps = 0;
+        const maxSteps = Math.max(1, this.columns.length * this.columns.length * 2);
+
+        while (queue.length && steps++ < maxSteps) {
+            const sourceField = queue.shift();
+            const dependents = this.columns.filter(column => column.dependsOn && column.dependsOn.field === sourceField);
+            for (const column of dependents) {
+                const dependency = column.dependsOn;
+                const context = {
+                    row, rowIndex, field: column.field, sourceField,
+                    value: row[sourceField], currentValue: row[column.field], grid: this
+                };
+                const patch = {};
+                if (dependency.options !== undefined) {
+                    const resolved = this._resolveDependency(dependency.options, context, []);
+                    patch.options = Array.isArray(resolved) ? resolved : [];
+                }
+                for (const property of ["visible", "enabled", "required"]) {
+                    if (dependency[property] !== undefined) {
+                        patch[property] = !!this._resolveDependency(dependency[property], context, true);
+                    }
+                }
+                if (typeof dependency.handler === "function") {
+                    const result = dependency.handler(context);
+                    if (result && typeof result === "object") Object.assign(patch, result);
+                }
+                if (typeof dependency.value === "function" || dependency.value && typeof dependency.value === "object") {
+                    const calculated = this._resolveDependency(dependency.value, context, row[column.field]);
+                    if (calculated !== undefined) patch.value = calculated;
+                }
+
+                if (patch.value !== undefined && !Object.is(row[column.field], patch.value)) {
+                    row[column.field] = patch.value;
+                    queue.push(column.field);
+                }
+                if (Array.isArray(patch.options) && column.type === "select") {
+                    const current = row[column.field];
+                    const exists = patch.options.some(option => String(option.value ?? option.id ?? "") === String(current ?? ""));
+                    if (current !== "" && current != null && !exists && dependency.clearInvalid !== false) {
+                        row[column.field] = "";
+                        queue.push(column.field);
+                    }
+                }
+                delete patch.value;
+                this._setDependencyState(row, column.field, patch);
+                processed.add(column.field);
+            }
+        }
+        // Evita que una configuración circular produzca un ciclo infinito.
+        if (queue.length) {
+            this.dispatchEvent(new CustomEvent("dependencyerror", {
+                detail: { rowIndex, fields: [...processed], reason: "cycle-or-depth-limit" },
+                bubbles: true, composed: true
+            }));
+        }
     }
 
     _readRowsFromDOM() {
@@ -479,7 +747,7 @@ export class CCGrid extends CustomControl {
             const index = Number(tr.dataset.index);
             const row = this._rows[index];
             if (!row) continue;
-            tr.querySelectorAll("input[data-field]").forEach(input => {
+            tr.querySelectorAll("[data-field]").forEach(input => {
                 const column = this.columns.find(item => item.field === input.dataset.field);
                 row[input.dataset.field] = column?.type === "number"
                     ? (input.value === "" ? null : Number(input.value))
@@ -500,6 +768,8 @@ export class CCGrid extends CustomControl {
         const row = {};
         for (const column of this.columns) row[column.field] = data[column.field] ?? "";
         this._rows.push(row);
+        this._seedDependencyState(row);
+        this._applyDependencies(row, this._rows.length - 1);
         this._page = this.pageable ? this.getPageCount() : this._page;
         this._commitValue();
         this._renderView();

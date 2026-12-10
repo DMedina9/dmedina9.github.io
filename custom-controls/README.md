@@ -155,6 +155,79 @@ console.log(grid.getValue());          // Todos los registros.
 console.log(grid.getSelectedRows());  // Registros seleccionados.
 ```
 
+### Dependencias entre columnas por renglón
+
+Cada columna puede declarar `dependsOn`. Las reglas se evalúan sobre el mismo objeto de fila, por lo que una edición nunca modifica las opciones o los valores de los demás renglones.
+
+```js
+const grid = document.querySelector("cc-grid");
+
+grid.setColumns([
+  { field: "categoria", text: "Categoría", type: "select", options: [
+    { value: "electronica", label: "Electrónica" },
+    { value: "muebles", label: "Muebles" }
+  ]},
+  {
+    field: "subcategoria", text: "Subcategoría", type: "select",
+    dependsOn: {
+      field: "categoria",
+      options: {
+        electronica: [
+          { value: "computadoras", label: "Computadoras" },
+          { value: "telefonia", label: "Telefonía" }
+        ],
+        muebles: [
+          { value: "oficina", label: "Oficina" },
+          { value: "hogar", label: "Hogar" }
+        ]
+      }
+    }
+  },
+  {
+    field: "precio", text: "Precio", type: "number",
+    dependsOn: {
+      field: "subcategoria",
+      handler: ({ value }) => ({
+        value: ({ computadoras: 15000, telefonia: 8000, oficina: 3500, hogar: 5000 })[value] ?? 0
+      })
+    }
+  }
+]);
+
+grid.setValue([
+  { categoria: "electronica", subcategoria: "computadoras", precio: 15000 },
+  { categoria: "muebles", subcategoria: "oficina", precio: 3500 }
+]);
+```
+
+Propiedades admitidas dentro de `dependsOn`:
+
+| Propiedad | Descripción |
+|---|---|
+| `field` | Campo del que depende esta columna. |
+| `options` | Arreglo de opciones, función que devuelve un arreglo o mapa cuyo índice es el valor del campo padre. Para columnas `type: "select"`. |
+| `value` | Función o mapa para calcular el valor de la columna. |
+| `visible` | Booleano, función o mapa que controla la visibilidad de la celda. |
+| `enabled` | Booleano, función o mapa que habilita/deshabilita el editor. |
+| `required` | Booleano, función o mapa que hace obligatorio el valor. |
+| `handler` | Función personalizada que puede devolver `{ value, options, visible, enabled, required }`. |
+| `clearInvalid` | Si es `false`, conserva el valor actual aunque no esté entre las opciones nuevas. Por defecto lo limpia. |
+
+Las funciones reciben un contexto con `row`, `rowIndex`, `field`, `sourceField`, `value` (valor del campo padre), `currentValue` y `grid`. Ejemplo:
+
+```js
+{
+  field: "importe",
+  type: "number",
+  dependsOn: {
+    field: "cantidad",
+    handler: ({ row }) => ({ value: Number(row.cantidad || 0) * Number(row.precio || 0) })
+  }
+}
+```
+
+Las dependencias pueden encadenarse (Categoría → Subcategoría → Producto → Precio). Se procesan dentro del renglón afectado; los estados visuales y las opciones calculadas no se agregan al JSON de datos. Las reglas se evalúan al cargar datos, agregar renglones y cambiar un editor (al confirmar el cambio o salir del campo). Para cambios programáticos se incluyen `setCellValue(rowIndex, field, value)` y `refreshDependencies(rowIndex?)`. `validate()` también revisa las columnas marcadas como `required` o requeridas dinámicamente. Si se detecta una cadena circular o que excede el límite de evaluación, se emite `dependencyerror`.
+
 ### Comportamiento del hidden
 
 El `input[type=hidden]` guarda **todos** los registros en JSON. Los filtros, ordenamiento y paginación solamente cambian la vista; no eliminan ni reordenan físicamente el arreglo original. Las ediciones, altas y bajas sí actualizan el hidden. La selección se consulta mediante `getSelectedRows()` y no modifica el valor enviado.
@@ -166,6 +239,7 @@ El `input[type=hidden]` guarda **todos** los registros en JSON. Los filtros, ord
 - `rowdelete`: se eliminó un registro; `event.detail` contiene `row` e `index`.
 - `rowsdelete`: se eliminaron varios registros; `event.detail` contiene `rows` e `indexes`.
 - `selectionchange`: cambió la selección; `event.detail` contiene `rows` e `indexes`.
+- `dependencyerror`: se detectó una dependencia circular o una cadena que excedió el límite de evaluación.
 
 Las operaciones `addRow`, `deleteRow` y `deleteSelected` respetan las acciones habilitadas. La eliminación individual aparece en cada fila cuando `delete` está habilitado.
 
@@ -228,3 +302,7 @@ Abre `demo/index.html` desde un servidor local. Por ejemplo, desde la raíz del 
 ```bash
 npx serve .
 ```
+
+### Diseño responsivo del Grid
+
+En pantallas de hasta 640 px, cada renglón se muestra como una tarjeta con etiquetas por columna. En pantallas de hasta 380 px los campos se apilan en una sola columna. En escritorio se conserva la tabla tradicional.

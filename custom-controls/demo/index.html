@@ -61,13 +61,48 @@
 
         const grid = document.querySelector("cc-grid");
         grid.setColumns([
-            { field: "producto", text: "Producto" },
-            { field: "cantidad", text: "Cantidad", type: "number" },
-            { field: "precio", text: "Precio", type: "number" }
+            {
+                field: "categoria", text: "Categoría", type: "select", required: true,
+                options: [
+                    { value: "electronica", label: "Electrónica" },
+                    { value: "muebles", label: "Muebles" }
+                ]
+            },
+            {
+                field: "subcategoria", text: "Subcategoría", type: "select",
+                dependsOn: {
+                    field: "categoria",
+                    options: {
+                        electronica: [
+                            { value: "computadoras", label: "Computadoras" },
+                            { value: "telefonia", label: "Telefonía" }
+                        ],
+                        muebles: [
+                            { value: "oficina", label: "Oficina" },
+                            { value: "hogar", label: "Hogar" }
+                        ]
+                    },
+                    required: true
+                }
+            },
+            {
+                field: "cantidad", text: "Cantidad", type: "number",
+                dependsOn: { field: "subcategoria", enabled: ({ value }) => !!value }
+            },
+            {
+                field: "precio", text: "Precio calculado", type: "number",
+                dependsOn: {
+                    field: "subcategoria",
+                    handler: ({ value, row }) => {
+                        const precios = { computadoras: 15000, telefonia: 8000, oficina: 3500, hogar: 5000 };
+                        return { value: (precios[value] || 0) * (Number(row.cantidad) || 1) };
+                    }
+                }
+            }
         ]);
         grid.setValue([
-            { producto: "Producto A", cantidad: 2, precio: 125 },
-            { producto: "Producto B", cantidad: 1, precio: 300 }
+            { categoria: "electronica", subcategoria: "computadoras", cantidad: 2, precio: 30000 },
+            { categoria: "muebles", subcategoria: "oficina", cantidad: 1, precio: 3500 }
         ]);
 
         const chart = document.querySelector("cc-chart");
