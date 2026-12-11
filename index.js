@@ -19,6 +19,11 @@ const guardarBtn = document.getElementById("guardar");
 const msgEl = document.getElementById("msg");
 const msgGuardarEl = document.getElementById("msg-guardar");
 const volverMesEl = document.getElementById("volver-mes");
+const informesEl = document.getElementById("informes");
+const loaderEl = document.querySelector("#contenido > .loader");
+const gridRegulares = document.getElementById("grid-regulares");
+const gridPublicadores = document.getElementById("grid-publicadores");
+const reportGridListeners = new WeakSet();
 
 mesEl.setValue(mesAnterior());
 
@@ -100,87 +105,10 @@ function nombreMes(ym) {
   ];
   return meses[Number(p[1]) - 1] + " de " + p[0];
 }
-function esc(s) {
-  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-    return {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    }[c];
-  });
-}
 function whatsAppMessage(p) {
   return encodeURIComponent(`Hola hermano(a) ${p.nombre.split(" ")[0]}, buen día!
 Me puede mandar su informe de ${nombreMes(mesActual())}, por favor?
 Saludos!`);
-}
-function pubHtml(p, seccion, idx) {
-  const id = seccion + "-" + idx;
-  const badge = p.yaRegistrado ? '<span class="badge">Ya registrado</span>' : "";
-  const lnkWhatsApp = p.movil
-    ? `<a class="btn-whatsapp-inline" rel="noopener noreferrer" target="_blank"
-        style="display:${p.predico ? "none" : "inline-flex"};"
-        href="https://wa.me/${p.movil}?text=${whatsAppMessage(p)}">
-        ${whatsAppIcon}
-        ${p.movil}
-    </a>`
-    : "";
-  let html = `<div class="pub ${p.estatus || ""}" data-seccion="${seccion}" data-nombre="${esc(p.nombre)}">
-    <div class="pub-head">
-        <span class="pub-name">${esc(p.nombre)}</span>
-    ${badge}
-    </div>
-    <div class="pub-sub">
-        <cc-checkbox class="predico" name="predico" id="predico-${id}" value="${p.predico ? 1 : 0}"'>Predicó en el mes</cc-checkbox>
-        ${lnkWhatsApp}
-    </div>
-    <div class="fields" style="display:${p.predico ? "block" : "none"}">`;
-  if (seccion === "publicador") {
-    html += `<cc-checkbox class="auxiliar" name="auxiliar" id="auxiliar-${id}" value="${p.auxiliar ? 1 : 0}"'>Precursor auxiliar</cc-checkbox>`;
-  }
-  html += `<div class="grid">
-    <div class="field">
-        <label for="cursos-${id}">Cursos bíblicos</label>
-        <cc-number name="cursos" id="cursos-${id}" class="cursos" min="0" inputmode="numeric" value="${p.cursos || 0}"></cc-number>
-    </div>
-    <div class="field horas-wrap" style="display:${seccion === "regular" || p.auxiliar ? "block" : "none"}">
-        <label for="horas-${id}">Horas</label>
-        <cc-number name="horas" id="horas-${id}" class="horas" min="0" inputmode="numeric" value="${p.horas || 0}"></cc-number>
-    </div>`;
-  if (seccion === "regular") {
-    html += `
-    <div class="field">
-        <label for="horasSS-${id}">Horas Servicio Sagrado</label>
-        <div class="tooltip-box">
-        <cc-number name="horasSS" id="horasSS-${id}" class="horasSS" min="0" inputmode="numeric" value="${p.horasSS || 0}" class="tooltip-trigger"></cc-number>
-        <div class="tooltip-text">Entre las asignaciones aprobadas figuran:
-            participar en proyectos de construcción,
-            en el trabajo previo y posterior a las asambleas de circuito y regionales, o en labores de socorro;
-            colaborar con los Comités de Enlace con los Hospitales y Grupos de Visita a Pacientes
-            y con el trabajo en los Salones de Asambleas
-            y en las reuniones que tienen lugar en las cárceles.
-            También incluye colaborar con Betel como
-            voluntario temporal,
-            voluntario externo,
-            voluntario a distancia,
-            asesor de Betel,
-            ser representante del Departamento Local de Diseño y Construcción en el campo o
-            capacitador de mantenimiento, etc.
-        </div>
-        </div>
-        <div class="hint">Las horas acreditadas se calculan sobre un máximo combinado de 55 horas.</div>
-    </div>`;
-  }
-  html += `</div>
-        <div class="field" style="margin-top:10px">
-            <label for="notas-${id}">Notas</label>
-            <cc-textarea name="notas" id="notas-${id}" class="notas" placeholder="Notas del informe">${esc(p.notas || "")}</cc-textarea>
-        </div>
-        </div>
-    </div>`;
-  return html;
 }
 function render(d) {
   datos = d;
@@ -191,7 +119,7 @@ function render(d) {
   const totalCursos = todos.reduce(function (suma, p) {
     return suma + (Number(p.cursos) || 0);
   }, 0);
-  let html = `<div class="summary" aria-label="Resumen del grupo">
+  document.getElementById("resumen-grupo").innerHTML = `
         <div class="summary-item">
             <span class="summary-value">${todos.length}</span>
             <span class="summary-label">Publicadores</span>
@@ -208,71 +136,169 @@ function render(d) {
             <span class="summary-value">${totalCursos}</span>
             <span class="summary-label">Cursos bíblicos</span>
         </div>
-    </div>`;
-  html += `<h2>⭐ Precursores Regulares (${d.regulares.length || 0})</h2>`;
-  if (!d.regulares.length)
-    html += '<p class="hint">No hay precursores regulares en este grupo.</p>';
-  d.regulares.forEach(function (p, i) {
-    html += pubHtml(p, "regular", i);
-  });
-  html += `<h2>📚 Publicadores (${d.publicadores.length || 0})</h2>`;
-  if (!d.publicadores.length)
-    html += '<p class="hint">No hay publicadores en este grupo.</p>';
-  d.publicadores.forEach(function (p, i) {
-    html += pubHtml(p, "publicador", i);
-  });
-  document.getElementById("contenido").innerHTML = html;
-  bindCards();
+  `;
+  document.getElementById("total-regulares").textContent = d.regulares.length;
+  document.getElementById("total-publicadores").textContent = d.publicadores.length;
+  document.getElementById("sin-regulares").hidden = d.regulares.length > 0;
+  document.getElementById("sin-publicadores").hidden = d.publicadores.length > 0;
+
+  configureReportGrid(gridRegulares, "regular", d.regulares);
+  configureReportGrid(gridPublicadores, "publicador", d.publicadores);
+  loaderEl.hidden = true;
+  informesEl.hidden = false;
 }
-function bindCards() {
-  document.querySelectorAll(".pub").forEach(function (card) {
-    const pred = card.querySelector(".predico");
-    const fields = card.querySelector(".fields");
-    const movil = card.querySelector(".btn-whatsapp-inline");
-    pred.addEventListener("change", function () {
-      fields.style.display = pred.getValue() == 1 ? "block" : "none";
-      if (movil)
-        movil.style.display = pred.getValue() == 1 ? "none" : "inline-flex";
-      marcarCambios();
-      card.setAttribute("data-updated", true);
-      card.classList.remove("Inactivo");
-    });
-    card.addEventListener("input", () => {
-      marcarCambios();
-      card.setAttribute("data-updated", true);
-    });
-    const aux = card.querySelector(".auxiliar");
-    if (aux) {
-      const hw = card.querySelector(".horas-wrap");
-      aux.addEventListener("change", function () {
-        if (hw) hw.style.display = aux.getValue() == 1 ? "block" : "none";
-        marcarCambios();
-        card.setAttribute("data-updated", true);
-      });
+function configureReportGrid(grid, seccion, rows) {
+  ensureReportGridStyles(grid);
+  bindReportGrid(grid, seccion);
+  grid.hidden = rows.length === 0;
+  const predico = ({ row }) => Boolean(row.predico);
+  const columns = [
+    {
+      field: "nombre",
+      text: "Publicador",
+      width: "200px",
+      sortable: true,
+      filterable: false,
+      render: ({ row, rowElement }) => renderPublisherName(row, rowElement)
+    },
+    { field: "predico", text: "Predicó", type: "toggle", width: "90px", filterable: false },
+    {
+      field: "whatsapp",
+      text: "WhatsApp",
+      width: "115px",
+      sortable: false,
+      filterable: false,
+      render: ({ row }) => renderWhatsAppLink(row),
+      dependsOn: { field: "predico", visible: ({ row }) => !row.predico }
     }
-    const notas = card.querySelector(".notas");
-    const horasSS = card.querySelector(".horasSS");
-    const horas = card.querySelector(".horas");
-    function actualizarNotasHorasSS() {
-      const ss = Math.max(0, parseInt(horasSS.getValue(), 10) || 0);
-      const servicio = Math.max(
-        0,
-        parseInt(horas ? horas.getValue() : 0, 10) || 0,
-      );
-      const acreditadas = Math.max(0, Math.min(55 - servicio, ss));
-      notas.setValue(
-        "S. S. " + ss + " hrs. Acreditadas: " + acreditadas + " hrs.",
-      );
+  ];
+
+  if (seccion === "regular") {
+    columns.push(
+      { field: "cursos", text: "Cursos", type: "number", min: 0, width: "100px", filterable: false, dependsOn: { field: "predico", visible: predico } },
+      { field: "horas", text: "Horas", type: "number", min: 0, width: "100px", filterable: false, dependsOn: { field: "predico", visible: predico } },
+      { field: "horasSS", text: `Horas S. S.`, type: "number", min: 0, width: "110px", filterable: false, dependsOn: { field: "predico", visible: predico },
+        tooltip: `Asignaciones aprobadas: construcción, asambleas, labores de socorro, atención hospitalaria, Salones de Asambleas, reuniones en cárceles y colaboración con Betel en sus distintas modalidades (temporal, externa, a distancia, asesoría, diseño, construcción y mantenimiento).` },
+      {
+        field: "notas",
+        text: "Notas",
+        type: "textarea",
+        width: "240px",
+        filterable: false,
+        dependsOn: { field: "predico", visible: predico }
+      }
+    );
+  } else {
+    columns.push(
+      { field: "cursos", text: "Cursos", type: "number", min: 0, width: "100px", filterable: false, dependsOn: { field: "predico", visible: predico } },
+      { field: "auxiliar", text: "Auxiliar", type: "toggle", width: "90px", filterable: false, dependsOn: { field: "predico", visible: predico } },
+      {
+        field: "horas",
+        text: "Horas",
+        type: "number",
+        min: 0,
+        width: "100px",
+        filterable: false,
+        dependsOn: {
+          field: ["predico", "auxiliar"],
+          visible: ({ row }) => Boolean(row.predico) && Boolean(row.auxiliar)
+        }
+      },
+      { field: "notas", text: "Notas", type: "textarea", width: "240px", filterable: false, dependsOn: { field: "predico", visible: predico } }
+    );
+  }
+
+  grid.setColumns(columns);
+  grid.setValue(rows.map(row => ({
+    ...row,
+    predico: Boolean(Number(row.predico || 0)),
+    auxiliar: Boolean(Number(row.auxiliar || 0)),
+    seccion,
+    _reportUpdated: false
+  })));
+}
+function renderPublisherName(row, rowElement) {
+  rowElement.classList.toggle("inactive", row.estatus === "Inactivo");
+  const container = document.createElement("div");
+  container.className = "publisher-cell";
+  const name = document.createElement("span");
+  name.className = "publisher-name";
+  name.textContent = row.nombre || "";
+  container.appendChild(name);
+  if (row.yaRegistrado) {
+    name.classList.add("ya-registrado");
+  }
+  return container;
+}
+function renderWhatsAppLink(row) {
+  if (!row.movil) return null;
+  const link = document.createElement("a");
+  link.className = "btn-whatsapp-inline";
+  link.rel = "noopener noreferrer";
+  link.target = "_blank";
+  link.href = `https://wa.me/${row.movil}?text=${whatsAppMessage(row)}`;
+  const icon = document.createElement("span");
+  icon.innerHTML = whatsAppIcon;
+  link.appendChild(icon.firstElementChild);
+  // link.appendChild(document.createTextNode(row.movil));
+  return link;
+}
+function ensureReportGridStyles(grid) {
+  if (grid.shadowRoot.getElementById("publisher-cell-styles")) return;
+  const style = document.createElement("style");
+  style.id = "publisher-cell-styles";
+  style.textContent = `
+    .publisher-cell { justify-content: start; align-items: left; justify-items: start; }
+    .publisher-name { display: inline-flex; font-size: 14px; overflow-wrap: anywhere; text-align: left; }
+    .publisher-name.ya-registrado::before {
+        content: ' ✔ ';
+        font-style: italic;
+        color: var(--success-text);
+        padding: 0 4px;
+        border-radius: 50%;
+        margin-right: 3px;
     }
-    if (horasSS) {
-      horasSS.addEventListener("input", actualizarNotasHorasSS);
+    .grid-wrap tr.inactive { opacity:.5; }
+    .badge {
+      flex:none; padding:3px 9px; border:1px solid var(--success-border,#c7e5cc);
+      border-radius:999px; background:var(--success-bg,#e8f5e9);
+      color:var(--success-text,#246b35); font-size:.76rem; font-weight:600;
     }
-    if (horas) {
-      horas.addEventListener("input", function () {
-        if (horasSS && notas.getValue().indexOf("S. S. ") === 0)
-          actualizarNotasHorasSS();
-      });
+    .btn-whatsapp-inline {
+      display: inline-flex;
+      width: -webkit-fill-available;
+      height: 30pt;
+      color: #25d366;
+      justify-content: space-evenly;
     }
+    .icono-inline { fill:currentColor; }
+  `;
+  grid.shadowRoot.appendChild(style);
+}
+function bindReportGrid(grid, seccion) {
+  if (reportGridListeners.has(grid)) return;
+  reportGridListeners.add(grid);
+  grid.shadowRoot.addEventListener("input", event => {
+    const editor = event.target.closest("[data-field]");
+    const rowElement = editor?.closest("tr[data-index]");
+    if (!editor || !rowElement) return;
+    const rowIndex = Number(rowElement.dataset.index);
+    const row = grid.getValue()[rowIndex];
+    if (!row) return;
+    const updates = { _reportUpdated: true };
+    const field = editor.dataset.field;
+    if (seccion === "regular" &&
+        (field === "horasSS" || field === "horas") &&
+        (field === "horasSS" || String(row.notas || "").startsWith("S. S. "))) {
+      const ss = Math.max(0, parseInt(row.horasSS, 10) || 0);
+      const horas = Math.max(0, parseInt(row.horas, 10) || 0);
+      const acreditadas = Math.max(0, Math.min(55 - horas, ss));
+      updates.notas = `S. S. ${ss} hrs. Acreditadas: ${acreditadas} hrs.`;
+      const notesEditor = rowElement.querySelector('[data-field="notas"]');
+      if (notesEditor) notesEditor.value = updates.notas;
+    }
+    grid.updateRow(rowIndex, updates);
+    marcarCambios();
   });
 }
 function cargar() {
@@ -281,7 +307,8 @@ function cargar() {
   grupoEl.disabled = true;
   mesEl.disabled = true;
   volverMesEl.disabled = true;
-  document.getElementById("contenido").innerHTML = '<div class="loader"></div>';
+  loaderEl.hidden = false;
+  informesEl.hidden = true;
   msgEl.textContent = "";
 
   sourceWindow.postMessage(
@@ -301,26 +328,24 @@ function guardar() {
     return;
   }
 
-  let valid = true;
-  document.querySelectorAll(".pub[data-updated]").forEach(function (card) {
-    valid = valid && CustomControls.validate(card);
-  });
+  const valid = [gridRegulares, gridPublicadores].every(grid => CustomControls.validate(grid));
   if (!valid) {
     showMsg("Ingresa un número entero igual o mayor que cero en los campos numéricos.", false);
     return;
   }
   const items = [];
-  document.querySelectorAll(".pub[data-updated]").forEach(function (card) {
-    const values = CustomControls.serialize(card);
-    items.push({
-      nombre: card.getAttribute("data-nombre"),
-      seccion: card.getAttribute("data-seccion"),
-      predico: !!Number(values.predico || 0),
-      cursos: Number(values.cursos || 0),
-      horas: Number(values.horas || 0),
-      notas: values.notas || "",
-      horasSS: Number(values.horasSS || 0),
-      auxiliar: !!Number(values.auxiliar || 0),
+  [gridRegulares, gridPublicadores].forEach(function (grid) {
+    grid.getValue().filter(row => row._reportUpdated).forEach(function (row) {
+      items.push({
+        nombre: row.nombre,
+        seccion: row.seccion,
+        predico: !!Number(row.predico || 0),
+        cursos: Number(row.cursos || 0),
+        horas: Number(row.horas || 0),
+        notas: row.notas || "",
+        horasSS: Number(row.horasSS || 0),
+        auxiliar: !!Number(row.auxiliar || 0),
+      });
     });
   });
   if (!items.length) {

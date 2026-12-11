@@ -1,5 +1,5 @@
 import { CustomControl } from "./custom-control.js";
-import { CCInput, CCNumber, CCDate, CCSelect, CCCheckbox, CCTextarea } from "./custom-form.js";
+import { CCInput, CCNumber, CCDate, CCSelect, CCCheckbox, CCToggle, CCTextarea } from "./custom-form.js";
 import { CCGrid } from "./custom-grid.js";
 import { CCChart } from "./custom-chart.js";
 
@@ -9,6 +9,7 @@ const definitions = {
     "cc-date": CCDate,
     "cc-select": CCSelect,
     "cc-checkbox": CCCheckbox,
+    "cc-toggle": CCToggle,
     "cc-textarea": CCTextarea,
     "cc-grid": CCGrid,
     "cc-chart": CCChart
@@ -85,6 +86,7 @@ export {
     CCDate,
     CCSelect,
     CCCheckbox,
+    CCToggle,
     CCTextarea,
     CCGrid,
     CCChart

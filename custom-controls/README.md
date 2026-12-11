@@ -16,6 +16,7 @@ Librería de controles HTML basada en Web Components nativos. No requiere jQuery
 | `<cc-date>` | Selector de fecha nativo |
 | `<cc-select>` | Lista desplegable; admite `multiple` |
 | `<cc-checkbox>` | Casilla con valores configurables |
+| `<cc-toggle>` | Interruptor con valores configurables, como una casilla |
 | `<cc-textarea>` | Texto multilínea |
 | `<cc-grid>` | Tabla editable nativa |
 | `<cc-chart>` | Gráfica SVG (column, bar, line) |
@@ -35,7 +36,7 @@ Incluye `src/custom-controls.css` y carga el módulo:
 
 ```html
 <form id="form">
-  <cc-input name="Nombre" required placeholder="Nombre"></cc-input>
+  <cc-input name="Nombre" required placeholder="Nombre" tooltip="Escribe el nombre completo"></cc-input>
   <cc-number name="Edad" min="0" max="120"></cc-number>
   <cc-date name="Fecha"></cc-date>
 
@@ -49,6 +50,10 @@ Incluye `src/custom-controls.css` y carga el módulo:
     Activo
   </cc-checkbox>
 
+  <cc-toggle name="Disponible" true-value="S" false-value="N">
+    Disponible
+  </cc-toggle>
+
   <cc-textarea name="Notas"></cc-textarea>
   <cc-grid name="Detalle"></cc-grid>
   <cc-chart name="Grafica"></cc-chart>
@@ -57,6 +62,36 @@ Incluye `src/custom-controls.css` y carga el módulo:
 ```
 
 Cada componente crea un `input[type=hidden].cc-value` como hijo directo del custom element. Ese input tiene el atributo `name` del componente y participa en `FormData` y en el envío convencional del formulario. El editor visual vive dentro del Shadow DOM.
+
+Todos los controles aceptan el atributo `tooltip`. El texto aparece al pasar el puntero o enfocar el control; en dispositivos táctiles se muestra al tocarlo y se cierra al perder el foco, pulsar Escape o después de unos segundos. En pantallas pequeñas se mantiene dentro del viewport y cerca del control.
+
+## Personalización visual
+
+Los estilos internos consumen variables CSS heredables desde el elemento del control, por lo que se pueden establecer desde la página anfitriona. Coloca las reglas después de `custom-controls.css`:
+
+```css
+.customControls {
+  --cc-control-bg: #f8fafc;
+  --cc-text: #172554;
+  --cc-control-border: #94a3b8;
+  --cc-focus: #7c3aed;
+  --cc-accent: #7c3aed;
+  --cc-grid-header-bg: #ede9fe;
+  --cc-grid-header-hover-bg: #ddd6fe;
+  --cc-tooltip-bg: #1e1b4b;
+}
+```
+
+Variables disponibles:
+
+| Ámbito | Variables |
+|---|---|
+| Controles | `--cc-text`, `--cc-muted`, `--cc-control-bg`, `--cc-input-bg` (alias compatible), `--cc-control-border`, `--cc-control-border-radius`, `--cc-control-padding`, `--cc-focus`, `--cc-accent`, `--cc-danger`, `--cc-disabled-opacity` |
+| Casillas e interruptores | `--cc-checkbox-size`, `--cc-checkbox-accent`, `--cc-toggle-width`, `--cc-toggle-height`, `--cc-toggle-thumb-size`, `--cc-toggle-thumb-offset`, `--cc-toggle-checked-translate`, `--cc-toggle-off-bg`, `--cc-toggle-off-border`, `--cc-toggle-on-bg`, `--cc-toggle-on-border`, `--cc-toggle-thumb-bg`, `--cc-toggle-thumb-shadow` |
+| Botones | `--cc-button-bg`, `--cc-button-text`, `--cc-button-border`, `--cc-button-border-radius`, `--cc-button-padding` |
+| Grid | `--cc-grid-border`, `--cc-grid-border-radius`, `--cc-grid-search-padding`, `--cc-grid-search-radius`, `--cc-grid-filter-radius`, `--cc-grid-cell-radius`, `--cc-grid-row-border`, `--cc-grid-cell-padding`, `--cc-grid-cell-border`, `--cc-grid-header-bg`, `--cc-grid-header-hover-bg`, `--cc-grid-header-text`, `--cc-grid-filter-bg`, `--cc-grid-card-bg`, `--cc-grid-card-border`, `--cc-grid-card-radius`, `--cc-grid-card-shadow`, `--cc-grid-label`, `--cc-grid-resizer`, `--cc-grid-disabled-opacity`, `--cc-grid-host-disabled-opacity` |
+| Gráfica | `--cc-chart-bar`, `--cc-chart-axis` |
+| Tooltips | `--cc-tooltip-bg`, `--cc-tooltip-text`, `--cc-tooltip-bc`, `--cc-tooltip-max-width`, `--cc-tooltip-padding`, `--cc-tooltip-radius`, `--cc-tooltip-shadow`, `--cc-tooltip-font-size` |
 
 ## API común
 
@@ -84,6 +119,8 @@ control.destroy();
 
 El Grid es una tabla HTML nativa con ordenamiento, paginación, filtros, selección y edición. No utiliza dependencias externas. Las acciones de agregar y eliminar están desactivadas por defecto y se habilitan explícitamente.
 
+En escritorio, cada encabezado de columna se puede redimensionar arrastrando su borde derecho. También se puede enfocar el separador y usar las flechas izquierda/derecha (10 px; `Shift` para 1 px). El ancho solicitado no baja de 84 px para dar espacio a los editores; encabezados o contenido pueden requerir un ancho mayor. Si las columnas exceden el espacio disponible, la tabla permite desplazamiento horizontal.
+
 ### Configuración desde HTML
 
 ```html
@@ -104,7 +141,7 @@ Atributos disponibles:
 | Atributo | Valores | Descripción |
 |---|---|---|
 | `actions` | `add`, `delete`, `add,delete`, `none` | Habilita el botón Agregar y/o las acciones de eliminación. |
-| `sortable` | booleano | Permite ordenar haciendo clic en los encabezados. `Shift + clic` agrega otro criterio de ordenamiento. |
+| `sortable` | booleano | Permite ordenar haciendo clic en los encabezados: ascendente, descendente y orden original. `Shift + clic` agrega o recorre otro criterio; al volver a original, se elimina ese criterio. |
 | `filterable` | booleano | Muestra búsqueda global y filtros por columna. |
 | `pageable` | booleano | Activa la paginación. |
 | `page-size` | número | Registros por página (predeterminado: 10). |
@@ -118,7 +155,7 @@ const grid = document.querySelector("cc-grid");
 
 grid.setColumns([
   { field: "id", text: "ID", type: "number", width: "90px" },
-  { field: "nombre", text: "Nombre", type: "string" },
+  { field: "nombre", text: "Nombre", type: "string", tooltip: "Nombre de la persona" },
   { field: "cantidad", text: "Cantidad", type: "number" }
 ]);
 
@@ -154,6 +191,12 @@ grid.setPage(2);
 console.log(grid.getValue());          // Todos los registros.
 console.log(grid.getSelectedRows());  // Registros seleccionados.
 ```
+
+Las columnas admiten `type: "checkbox"` y `type: "toggle"` para valores booleanos; `toggle` presenta un interruptor. También se admite `type: "textarea"` para texto multilínea. Los campos `number` aceptan `min` y `max`.
+
+Cada columna admite `tooltip` con un texto de ayuda propio. Se muestra al pasar el puntero o enfocar el encabezado/celda; en pantallas táctiles, al tocar la celda. El tooltip se posiciona cerca de la columna sin salirse del viewport.
+
+Las columnas también pueden definir `render(context)` para presentar contenido personalizado en una celda. El contexto incluye `row`, `rowIndex`, `field`, `value`, `grid`, `cell` y `rowElement`; devuelve un nodo DOM para insertarlo en la celda. `grid.updateRow(index, values)` actualiza los datos de una fila y emite `change` sin volver a renderizar la tabla.
 
 ### Dependencias entre columnas por renglón
 
@@ -204,7 +247,7 @@ Propiedades admitidas dentro de `dependsOn`:
 
 | Propiedad | Descripción |
 |---|---|
-| `field` | Campo del que depende esta columna. |
+| `field` | Campo o arreglo de campos de los que depende esta columna. |
 | `options` | Arreglo de opciones, función que devuelve un arreglo o mapa cuyo índice es el valor del campo padre. Para columnas `type: "select"`. |
 | `value` | Función o mapa para calcular el valor de la columna. |
 | `visible` | Booleano, función o mapa que controla la visibilidad de la celda. |

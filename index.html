@@ -10,8 +10,8 @@
 	<meta http-equiv="Expires" content="0" />
 	<title>Informes Cong. Jardines de Andalucía</title>
 	<link rel="icon" type="image/x-icon" href="/favicon.ico" />
-	<link rel="stylesheet" href="styles.css" />
 	<link rel="stylesheet" href="./custom-controls/src/custom-controls.css" />
+	<link rel="stylesheet" href="styles.css" />
 	<script type="module" src="index.js"></script>
 </head>
 
@@ -62,6 +62,17 @@
 			<div id="msg" role="status" aria-live="polite"></div>
 			<div id="contenido">
 				<div class="loader"></div>
+				<div id="informes" hidden>
+					<div class="summary" id="resumen-grupo" aria-label="Resumen del grupo"></div>
+					<h2>⭐ Precursores Regulares (<span id="total-regulares">0</span>)</h2>
+					<p class="hint" id="sin-regulares" hidden>No hay precursores regulares en este grupo.</p>
+					<cc-grid id="grid-regulares" class="report-grid" name="Precursores regulares"
+						sortable filterable editable></cc-grid>
+					<h2>📚 Publicadores (<span id="total-publicadores">0</span>)</h2>
+					<p class="hint" id="sin-publicadores" hidden>No hay publicadores en este grupo.</p>
+					<cc-grid id="grid-publicadores" class="report-grid" name="Publicadores"
+						sortable filterable editable></cc-grid>
+				</div>
 			</div>
 			<div id="guardar-wrap"
 				 style="margin: 18px 0 32px; display: flex; justify-content: flex-end">
@@ -70,7 +81,7 @@
           Guardar informes
         </button>
 			</div>
-      <iframe style="display: hidden; visibility: hidden; width: 0; height: 0;" src="https://script.google.com/macros/s/AKfycbxHJdnq5Wll4Crm9s96Ad3NFjtsGdLFWGuu56HijRVGUBgKZTxqL5Iidjh6vUnCbF7I/exec"></iframe>
+      <iframe style="display: none;" src="https://script.google.com/macros/s/AKfycbxGz_HERDtQkFm90XVZqhRwR08XIrQ-p5Rve8Cy4u5KKV-vkkzmbxQO5jzuc2CS8clO/exec"></iframe>
   	</div>
   </form>
 	<script>
