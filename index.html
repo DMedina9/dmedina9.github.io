@@ -2,23 +2,53 @@
 <html lang="es">
 <head>
 	<base target="_top" />
+	<title>Informes Cong. Jardines de Andalucía</title>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 	<meta http-equiv="Pragma" content="no-cache" />
 	<meta http-equiv="Expires" content="0" />
-	<title>Informes Cong. Jardines de Andalucía</title>
-	<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+	<meta name="description" content="Informes mensuales por grupo de la Congregación Jardines de Andalucía" />
+	<meta name="keywords" content="congregación, jardines de andalucía, informes, precursores, publicadores, ministerio, jw, jw.org" />
+	<meta name="author" content="Daniel Medina" />
+	<meta name="theme-color" content="#1e3a5f" />
+	<meta name="apple-mobile-web-app-capable" content="yes" />
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+	<meta name="apple-mobile-web-app-title" content="Informes Cong. Jardines de Andalucía" />
+	<meta name="mobile-web-app-capable" content="yes" />
+	<meta name="google-signin-client_id" content="626286530393-qbl53q0js14bh12vjeolk98974lp8hv1.apps.googleusercontent.com" />
+	<meta name="google-signin-scope" content="profile email" />
+	<meta name="google-signin-cookiepolicy" content="single_host_origin" />
+	<meta name="google-signin-ux_mode" content="popup" />
+	<meta property="og:title" content="Informes Cong. Jardines de Andalucía" />
+	<meta property="og:description" content="Informes mensuales por grupo de la Congregación Jardines de Andalucía" />
+	<meta property="og:image" content="./favicon-32x32.png" />
+	<meta property="og:url" content="https://dmedina9.github.io/" />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="Informes Cong. Jardines de Andalucía" />
+	<meta property="og:locale" content="es_MX" />
+	<link rel="preload" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" as="style" />
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'" />
+	<noscript>
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" />
+	</noscript>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+	<link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
+	<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+	<link rel="manifest" href="./manifest.json" />
+	<link rel="icon" type="image/x-icon" href="./favicon.ico" />
 	<link rel="stylesheet" href="./custom-controls/src/custom-controls.css" />
-	<link rel="stylesheet" href="styles.css" />
+	<link rel="stylesheet" href="./styles.css" />
+	<script src="https://accounts.google.com/gsi/client"></script>
 	<script type="module" src="index.js"></script>
 </head>
 
 <body>
 	<a href="https://www.dropbox.com/scl/fi/uzi41ixeaih6qrfgkypxp/app-release.apk?rlkey=bhgcnlw3ogl4o5maruat1sbl1&dl=0"
 	   download
-     style="display: none"
 	   class="btn-apk-small">
 		<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
 			<path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993.0001.5511-.4482.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.2439 13.8533 7.8508 12 7.8508s-3.5902.3931-5.1367 1.0989L4.841 5.4467a.4161.4161 0 00-.5677-.1521.4157.4157 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3435-4.1021-2.6892-7.5743-6.1185-9.4396" />
@@ -34,6 +64,21 @@
 			<p class="sub">
 				Cong. Jardines de Andalucía · Informes mensuales por grupo
 			</p>
+
+			<div class="google-auth-menu" id="google-auth">
+				<button type="button" id="google-auth-menu-button" aria-label="Opciones de conexión"
+					aria-controls="google-auth-menu" aria-expanded="false">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<circle cx="12" cy="5" r="1.8"></circle>
+						<circle cx="12" cy="12" r="1.8"></circle>
+						<circle cx="12" cy="19" r="1.8"></circle>
+					</svg>
+				</button>
+				<div class="google-auth-popover" id="google-auth-menu" hidden>
+					<p>Identifícate con tu cuenta de Google para acceder a los informes.</p>
+					<button type="button" id="google-auth-button">Conectar con Google</button>
+				</div>
+			</div>
 
 			<div class="card">
 				<div class="row">
@@ -81,7 +126,8 @@
           Guardar informes
         </button>
 			</div>
-      <iframe style="display: none;" src="https://script.google.com/macros/s/AKfycbxGz_HERDtQkFm90XVZqhRwR08XIrQ-p5Rve8Cy4u5KKV-vkkzmbxQO5jzuc2CS8clO/exec"></iframe>
+			<iframe id="google-sheets-backend" data-src="https://script.google.com/macros/s/AKfycbxGz_HERDtQkFm90XVZqhRwR08XIrQ-p5Rve8Cy4u5KKV-vkkzmbxQO5jzuc2CS8clO/exec"
+				style="display: none" title="Acceso compartido a informes" aria-hidden="true" tabindex="-1"></iframe>
   	</div>
   </form>
 	<script>
@@ -90,7 +136,7 @@
 			const elApp = document.querySelector(".btn-apk-small");
 			let ultimoScroll = 0;
 			if (esAndroid && elApp)
-				elApp.style.display = "";
+				document.body.classList.add("android-device");
 
 			if (esAndroid) {
 				document.addEventListener("touchstart", (e) => {

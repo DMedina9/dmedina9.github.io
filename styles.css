@@ -522,13 +522,14 @@ button#guardar {
     min-height: 100vh;
     min-height: 100dvh;
     margin: 0;
-    padding: 0 0 calc(82px + env(safe-area-inset-bottom));
+    padding-top: calc(84px + env(safe-area-inset-top));
   }
 
   /* Barra superior de aplicación */
   .wrap > h1 {
-    position: sticky;
+    position: fixed;
     top: calc(0px + env(safe-area-inset-top));
+    width: inherit;
     height: 48px;
     z-index: 20;
     margin: 0;
@@ -542,8 +543,9 @@ button#guardar {
   }
 
   .wrap > .sub {
-    position: sticky;
+    position: fixed;
     top: calc(48px + env(safe-area-inset-top));
+    width: inherit;
     height: 36px;
     z-index: 19;
     margin: 0;
@@ -889,42 +891,10 @@ button#guardar {
   }
 }
 
-.btn-whatsapp-inline {
-  display: inline-flex;
-  align-items: center;
-  vertical-align: middle;
-  /* Alinea el botón con el centro del texto del párrafo */
-  gap: 0.35em;
-  background-color: #25d366;
-  color: #ffffff;
-  font-size: 0.92em;
-  /* Ligeramente más pequeño que el texto para mantener proporción */
-  font-weight: 600;
-  line-height: 1.2;
-  text-decoration: none;
-  padding: 0.2em 0.65em;
-  /* Relleno compacto para no separar los renglones */
-  border-radius: 999px;
-  white-space: nowrap;
-  /* Evita que el número se parta en dos líneas */
-  transition: background-color 0.2s ease;
-}
-
-.btn-whatsapp-inline:hover {
-  background-color: #1ebe5d;
-}
-
-.icono-inline {
-  width: 1em;
-  /* Escala automáticamente con el tamaño de la fuente */
-  height: 1em;
-  fill: currentColor;
-  /* Toma el mismo color blanco del texto */
-}
-
 .btn-apk-small {
+  display: none;
   position: fixed;
-  right: 28px;
+  right: calc(env(safe-area-inset-right) + 76px);
   top: 8px;
   z-index: 500;
   background-color: #3ddc84;
@@ -942,6 +912,10 @@ button#guardar {
     opacity 0.4s ease,
     transform 0.4s ease,
     visibility 0.4s;
+}
+
+body.android-device .btn-apk-small {
+  display: inherit;
 }
 
 .btn-apk-small.oculto {
@@ -974,6 +948,58 @@ button#guardar {
   border-top-color: #2563eb;
   border-radius: 50%;
   animation: spin 0.9s linear infinite;
+}
+
+.google-auth-menu {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 4px);
+  right: calc(env(safe-area-inset-right) + 8px);
+  z-index: 40;
+}
+
+#google-auth-menu-button {
+  display: grid;
+  width: 40px;
+  min-height: 40px;
+  padding: 8px;
+  place-items: center;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+}
+
+#google-auth-menu-button:hover:not(:disabled) {
+  background: rgba(32, 37, 50, 0.08);
+  color: var(--text);
+}
+
+#google-auth-menu-button svg {
+  width: 20px;
+  height: 20px;
+  fill: #fff;
+}
+
+.google-auth-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(280px, calc(100vw - 24px));
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(24, 39, 75, 0.16);
+}
+
+.google-auth-popover p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.google-auth-popover #google-auth-button {
+  width: 100%;
 }
 
 @keyframes spin {
