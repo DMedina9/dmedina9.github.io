@@ -15,6 +15,13 @@
     --cc-disabled-opacity: .65;
     --cc-checkbox-size: 1.2rem;
     --cc-checkbox-accent: auto;
+    --cc-autocomplete-max-height: 14rem;
+    --cc-autocomplete-bg: var(--cc-control-bg);
+    --cc-autocomplete-border: var(--cc-control-border);
+    --cc-autocomplete-radius: var(--cc-control-border-radius);
+    --cc-autocomplete-shadow: 0 4px 12px rgb(15 23 42 / 12%);
+    --cc-autocomplete-option-padding: .45rem .7rem;
+    --cc-autocomplete-active-bg: #e8eef6;
     --cc-toggle-width: 2.5rem;
     --cc-toggle-height: 1.4rem;
     --cc-toggle-thumb-size: 1rem;
@@ -66,6 +73,14 @@
 
 .customControls[hidden] {
     display: none !important;
+}
+
+.customControls[data-cc-dependency-hidden] {
+    display: none !important;
+}
+
+.customControls[data-cc-dependency-disabled] {
+    pointer-events: none;
 }
 
 /* El hidden participa en FormData, pero no ocupa espacio visual. */

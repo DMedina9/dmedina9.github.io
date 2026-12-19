@@ -15,6 +15,9 @@ Librería de controles HTML basada en Web Components nativos. No requiere jQuery
 | `<cc-number>` | Entrada numérica |
 | `<cc-date>` | Selector de fecha nativo |
 | `<cc-select>` | Lista desplegable; admite `multiple` |
+| `<cc-list>` | Lista de selección visible; admite selección múltiple |
+| `<cc-autocomplete>` | Entrada con sugerencias filtrables y navegación por teclado |
+| `<cc-radio-group>` | Grupo de opciones de selección única |
 | `<cc-checkbox>` | Casilla con valores configurables |
 | `<cc-toggle>` | Interruptor con valores configurables, como una casilla |
 | `<cc-textarea>` | Texto multilínea |
@@ -46,6 +49,10 @@ Incluye `src/custom-controls.css` y carga el módulo:
     <option value="B">Tipo B</option>
   </cc-select>
 
+  <cc-autocomplete name="Ciudad" placeholder="Busca una ciudad"></cc-autocomplete>
+  <cc-list name="Intereses" multiple></cc-list>
+  <cc-radio-group name="Prioridad"></cc-radio-group>
+
   <cc-checkbox name="Activo" true-value="S" false-value="N">
     Activo
   </cc-checkbox>
@@ -64,6 +71,92 @@ Incluye `src/custom-controls.css` y carga el módulo:
 Cada componente crea un `input[type=hidden].cc-value` como hijo directo del custom element. Ese input tiene el atributo `name` del componente y participa en `FormData` y en el envío convencional del formulario. El editor visual vive dentro del Shadow DOM.
 
 Todos los controles aceptan el atributo `tooltip`. El texto aparece al pasar el puntero o enfocar el control; en dispositivos táctiles se muestra al tocarlo y se cierra al perder el foco, pulsar Escape o después de unos segundos. En pantallas pequeñas se mantiene dentro del viewport y cerca del control.
+
+## Controles de selección
+
+`cc-autocomplete` filtra sus opciones mientras se escribe. `ArrowUp`/`ArrowDown` recorren las sugerencias, `Enter` selecciona y `Escape` las cierra. Por defecto, el valor se establece al elegir una opción; agrega `freeform` para aceptar texto libre. Puedes limitar las sugerencias con `max-results`.
+
+`cc-list` presenta una lista siempre visible y usa un `<select>` nativo; acepta `multiple` y `size` (cinco filas por defecto). Cuando es múltiple, `getValue()` devuelve un arreglo y el valor del input oculto enviado en el formulario es JSON.
+
+`cc-radio-group` presenta opciones de selección única; `orientation="horizontal"` las acomoda en fila.
+
+Los tres controles leen elementos `<option>` declarados como hijos o reciben las opciones por JavaScript:
+
+```html
+<cc-autocomplete name="Ciudad" aria-label="Ciudad" required>
+  <option value="cdmx">Ciudad de México</option>
+  <option value="gdl">Guadalajara</option>
+</cc-autocomplete>
+<cc-list name="Intereses" aria-label="Intereses" multiple size="4"></cc-list>
+<cc-radio-group name="Prioridad" aria-label="Prioridad" orientation="horizontal"></cc-radio-group>
+```
+
+```js
+const opciones = [
+  { value: "cdmx", label: "Ciudad de México" },
+  { value: "gdl", label: "Guadalajara" },
+  { value: "mty", label: "Monterrey", disabled: true }
+];
+
+document.querySelector("cc-autocomplete").setOptions(opciones);
+document.querySelector("cc-list").setOptions(opciones);
+document.querySelector("cc-radio-group").setOptions([
+  { value: "normal", label: "Normal" },
+  { value: "urgente", label: "Urgente" }
+]);
+```
+
+## Dependencias entre controles
+
+Como en las columnas del grid, un control puede reaccionar al valor de otros controles por su atributo `name`. Configúralo con `setDependencies()` o la propiedad `dependsOn`:
+
+```js
+const pais = document.querySelector('[name="Pais"]');
+const region = document.querySelector('[name="Region"]');
+
+region.setDependencies({
+  field: "Pais",
+  options: {
+    mx: [
+      { value: "jalisco", label: "Jalisco" },
+      { value: "yucatan", label: "Yucatán" }
+    ],
+    us: [
+      { value: "california", label: "California" },
+      { value: "texas", label: "Texas" }
+    ]
+  },
+  enabled: ({ value }) => !!value,
+  required: ({ value }) => !!value
+});
+
+// setValue() también actualiza los controles dependientes.
+pais.setValue("mx");
+```
+
+`field` acepta un nombre o un arreglo de nombres. Las opciones del control dependiente se actualizan automáticamente y, por defecto, se limpian valores que ya no están disponibles. Usa `clearInvalid: false` para conservarlos. `options` acepta un arreglo, una función o un mapa indexado por el valor del control origen. Esto aplica a `cc-select`, `cc-list`, `cc-autocomplete` y `cc-radio-group`.
+
+También se pueden calcular valores y configurar visibilidad, habilitación y obligatoriedad:
+
+```js
+total.setDependencies({
+  field: ["Cantidad", "Precio"],
+  value: ({ values }) => Number(values.Cantidad || 0) * Number(values.Precio || 0)
+});
+
+detalle.dependsOn = {
+  field: "Tipo",
+  visible: ({ value }) => value !== "simple",
+  enabled: ({ value }) => value !== "",
+  required: ({ value }) => value === "completo",
+  handler: ({ value }) => ({ value: value === "completo" ? "pendiente" : "" })
+};
+
+// Vuelve a evaluar funciones si dependen de datos externos al control origen.
+detalle.refreshControlDependencies();
+```
+
+Las funciones reciben `control`, `source`, `sourceField`, `field`, `value` (valor del control origen), `values` (valores de los orígenes declarados) y `currentValue`. Las dependencias se encadenan, y si se detecta un ciclo se emite `dependencyerror`. Los controles dependientes deshabilitados no se validan ni se incluyen en la serialización/envío del formulario.
 
 ## Personalización visual
 
@@ -88,6 +181,7 @@ Variables disponibles:
 |---|---|
 | Controles | `--cc-text`, `--cc-muted`, `--cc-control-bg`, `--cc-input-bg` (alias compatible), `--cc-control-border`, `--cc-control-border-radius`, `--cc-control-padding`, `--cc-focus`, `--cc-accent`, `--cc-danger`, `--cc-disabled-opacity` |
 | Casillas e interruptores | `--cc-checkbox-size`, `--cc-checkbox-accent`, `--cc-toggle-width`, `--cc-toggle-height`, `--cc-toggle-thumb-size`, `--cc-toggle-thumb-offset`, `--cc-toggle-checked-translate`, `--cc-toggle-off-bg`, `--cc-toggle-off-border`, `--cc-toggle-on-bg`, `--cc-toggle-on-border`, `--cc-toggle-thumb-bg`, `--cc-toggle-thumb-shadow` |
+| Autocomplete | `--cc-autocomplete-max-height`, `--cc-autocomplete-bg`, `--cc-autocomplete-border`, `--cc-autocomplete-radius`, `--cc-autocomplete-shadow`, `--cc-autocomplete-option-padding`, `--cc-autocomplete-active-bg` |
 | Botones | `--cc-button-bg`, `--cc-button-text`, `--cc-button-border`, `--cc-button-border-radius`, `--cc-button-padding` |
 | Grid | `--cc-grid-border`, `--cc-grid-border-radius`, `--cc-grid-search-padding`, `--cc-grid-search-radius`, `--cc-grid-filter-radius`, `--cc-grid-cell-radius`, `--cc-grid-row-border`, `--cc-grid-cell-padding`, `--cc-grid-cell-border`, `--cc-grid-header-bg`, `--cc-grid-header-hover-bg`, `--cc-grid-header-text`, `--cc-grid-filter-bg`, `--cc-grid-card-bg`, `--cc-grid-card-border`, `--cc-grid-card-radius`, `--cc-grid-card-shadow`, `--cc-grid-label`, `--cc-grid-resizer`, `--cc-grid-disabled-opacity`, `--cc-grid-host-disabled-opacity` |
 | Gráfica | `--cc-chart-bar`, `--cc-chart-axis` |
@@ -110,6 +204,8 @@ control.isEnabled();
 control.setReadOnly(boolean);
 control.setVisible(boolean);
 control.validate();
+control.setDependencies(spec);
+control.refreshControlDependencies();
 control.destroy();
 ```
 

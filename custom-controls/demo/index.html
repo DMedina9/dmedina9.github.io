@@ -38,6 +38,20 @@
             <option value="2">Opción 2</option>
         </cc-select>
 
+        <label>País</label>
+        <cc-select name="Pais" aria-label="País"></cc-select>
+        <label>Estado o provincia (depende del país)</label>
+        <cc-select name="Region" aria-label="Estado o provincia"></cc-select>
+
+        <label>Ciudad (autocomplete)</label>
+        <cc-autocomplete name="Ciudad" aria-label="Ciudad" placeholder="Escribe para buscar..." max-results="5"></cc-autocomplete>
+
+        <label>Intereses (selección múltiple)</label>
+        <cc-list name="Intereses" aria-label="Intereses" multiple size="4"></cc-list>
+
+        <label>Prioridad</label>
+        <cc-radio-group name="Prioridad" aria-label="Prioridad" orientation="horizontal"></cc-radio-group>
+
         <label><cc-checkbox name="Activo" true-value="S" false-value="N" value="S">Registro activo</cc-checkbox></label>
 
         <label>Observaciones</label>
@@ -58,6 +72,47 @@
 
     <script type="module">
         import { CustomControls } from "../src/custom-controls.js";
+
+        const pais = document.querySelector('[name="Pais"]');
+        const region = document.querySelector('[name="Region"]');
+        pais.setOptions([
+            { value: "mx", label: "México" },
+            { value: "us", label: "Estados Unidos" }
+        ]);
+        region.setDependencies({
+            field: "Pais",
+            options: {
+                mx: [
+                    { value: "jalisco", label: "Jalisco" },
+                    { value: "yucatan", label: "Yucatán" }
+                ],
+                us: [
+                    { value: "california", label: "California" },
+                    { value: "texas", label: "Texas" }
+                ]
+            },
+            enabled: ({ value }) => !!value,
+            required: ({ value }) => !!value
+        });
+        pais.setValue("mx");
+
+        const ciudades = [
+            { value: "cdmx", label: "Ciudad de México" },
+            { value: "gdl", label: "Guadalajara" },
+            { value: "mty", label: "Monterrey" },
+            { value: "pue", label: "Puebla" }
+        ];
+        document.querySelector("cc-autocomplete").setOptions(ciudades);
+        document.querySelector("cc-list").setOptions([
+            { value: "lectura", label: "Lectura" },
+            { value: "musica", label: "Música" },
+            { value: "viajes", label: "Viajes" },
+            { value: "deporte", label: "Deporte" }
+        ]);
+        document.querySelector("cc-radio-group").setOptions([
+            { value: "normal", label: "Normal" },
+            { value: "urgente", label: "Urgente" }
+        ]);
 
         const grid = document.querySelector("cc-grid");
         grid.setColumns([

@@ -166,7 +166,12 @@ export class CCGrid extends CustomControl {
             .pagination[hidden] { display:none !important; }
             .status { color:var(--cc-grid-label, #64748b); font-size:.9em; }
             .empty { padding:1.2rem; text-align:center; color:var(--cc-grid-label, #64748b); }
-            :host([disabled]) button, :host([disabled]) input, :host([disabled]) select, :host([disabled]) textarea { pointer-events:none; opacity:var(--cc-grid-host-disabled-opacity, .55); }
+            :host([disabled]) button, :host([disabled]) input, :host([disabled]) select, :host([disabled]) textarea,
+            :host([data-cc-dependency-disabled]) button, :host([data-cc-dependency-disabled]) input,
+            :host([data-cc-dependency-disabled]) select, :host([data-cc-dependency-disabled]) textarea {
+                pointer-events:none;
+                opacity:var(--cc-grid-host-disabled-opacity, .55);
+            }
             @media(max-width:520px) { .grid-footer { align-items:flex-start; flex-direction:column; } }
 
             /* En móvil cada registro se presenta como una tarjeta independiente. */

@@ -1,5 +1,8 @@
 import { CustomControl } from "./custom-control.js";
-import { CCInput, CCNumber, CCDate, CCSelect, CCCheckbox, CCToggle, CCTextarea } from "./custom-form.js";
+import {
+    CCInput, CCNumber, CCDate, CCSelect, CCList, CCAutocomplete,
+    CCRadioGroup, CCCheckbox, CCToggle, CCTextarea
+} from "./custom-form.js";
 import { CCGrid } from "./custom-grid.js";
 import { CCChart } from "./custom-chart.js";
 
@@ -8,6 +11,9 @@ const definitions = {
     "cc-number": CCNumber,
     "cc-date": CCDate,
     "cc-select": CCSelect,
+    "cc-list": CCList,
+    "cc-autocomplete": CCAutocomplete,
+    "cc-radio-group": CCRadioGroup,
     "cc-checkbox": CCCheckbox,
     "cc-toggle": CCToggle,
     "cc-textarea": CCTextarea,
@@ -34,7 +40,7 @@ export class CustomControls {
         const result = {};
         for (const control of this.getAll(root)) {
             const name = control.getName();
-            if (!name || control.hasAttribute("disabled")) continue;
+            if (!name || !control.isEnabled()) continue;
 
             const value = control.getValue();
             if (Object.hasOwn(result, name)) {
@@ -59,7 +65,8 @@ export class CustomControls {
     static validate(root = document) {
         let valid = true;
         for (const control of this.getAll(root)) {
-            if (control.hasAttribute("disabled")) continue;
+            if (!control.isEnabled() || control.hidden ||
+                control.hasAttribute("data-cc-dependency-hidden")) continue;
             if (!control.validate()) {
                 valid = false;
                 control.dispatchEvent(new CustomEvent("invalid", {
@@ -85,6 +92,9 @@ export {
     CCNumber,
     CCDate,
     CCSelect,
+    CCList,
+    CCAutocomplete,
+    CCRadioGroup,
     CCCheckbox,
     CCToggle,
     CCTextarea,
