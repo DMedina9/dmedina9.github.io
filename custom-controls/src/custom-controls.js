@@ -4,9 +4,12 @@ import {
     CCRadioGroup, CCCheckbox, CCToggle, CCTextarea
 } from "./custom-form.js";
 import { CCGrid } from "./custom-grid.js";
+import {
+    CustomVisualControl, CCAccordion, CCMenu, CCVisualTab, CCTabs, CCWindow
+} from "./custom-visual.js";
 import { CCChart } from "./custom-chart.js";
 
-const definitions = {
+const formDefinitions = {
     "cc-input": CCInput,
     "cc-number": CCNumber,
     "cc-date": CCDate,
@@ -17,13 +20,52 @@ const definitions = {
     "cc-checkbox": CCCheckbox,
     "cc-toggle": CCToggle,
     "cc-textarea": CCTextarea,
-    "cc-grid": CCGrid,
+    "cc-grid": CCGrid
+};
+
+const visualDefinitions = {
+    "cc-accordion": CCAccordion,
+    "cc-menu": CCMenu,
+    "cc-tab": CCVisualTab,
+    "cc-tabs": CCTabs,
+    "cc-window": CCWindow,
     "cc-chart": CCChart
 };
 
-for (const [tagName, constructor] of Object.entries(definitions)) {
+for (const [tagName, constructor] of Object.entries({ ...formDefinitions, ...visualDefinitions })) {
     if (!customElements.get(tagName)) {
         customElements.define(tagName, constructor);
+    }
+}
+
+export class CustomVisuals {
+    static getAll(root = document) {
+        return Array.from(root.querySelectorAll(".customVisualControls"));
+    }
+
+    static get(id, root = document) {
+        return this.getAll(root).find(control => control.id === id) ?? null;
+    }
+}
+
+export class CustomControlThemes {
+    static THEMES = Object.freeze(["light", "dark", "ocean", "forest"]);
+
+    static set(name) {
+        if (!this.THEMES.includes(name)) {
+            throw new TypeError(`Tema no soportado. Usa: ${this.THEMES.join(", ")}.`);
+        }
+        document.documentElement.setAttribute("data-cc-theme", name);
+        return name;
+    }
+
+    static get() {
+        return document.documentElement.getAttribute("data-cc-theme") || "light";
+    }
+
+    static reset() {
+        document.documentElement.removeAttribute("data-cc-theme");
+        return "light";
     }
 }
 
@@ -88,6 +130,7 @@ export class CustomControls {
 
 export {
     CustomControl,
+    CustomVisualControl,
     CCInput,
     CCNumber,
     CCDate,
@@ -99,5 +142,10 @@ export {
     CCToggle,
     CCTextarea,
     CCGrid,
-    CCChart
+    CCChart,
+    CCAccordion,
+    CCMenu,
+    CCVisualTab,
+    CCTabs,
+    CCWindow
 };

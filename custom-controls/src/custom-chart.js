@@ -1,8 +1,8 @@
-import { CustomControl } from "./custom-control.js";
+import { CustomVisualControl } from "./custom-visual.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-export class CCChart extends CustomControl {
+export class CCChart extends CustomVisualControl {
     static get observedAttributes() {
         return [...super.observedAttributes, "type", "category-field", "value-field", "title"];
     }
@@ -49,13 +49,8 @@ text { fill:currentColor; font-size:11px; }
         return this._data.map(item => ({ ...item }));
     }
 
-    getValueFromEditor() {
-        return this.getValue();
-    }
-
     setValue(value) {
         this._data = Array.isArray(value) ? value.map(item => ({ ...item })) : [];
-        this._writeValue(this._data);
         this.renderChart();
         return this;
     }

@@ -7,7 +7,9 @@ Librería de controles HTML basada en Web Components nativos. No requiere jQuery
 - Navegador moderno con soporte para ES Modules, Custom Elements, Shadow DOM y SVG.
 - Servir los archivos mediante HTTP/HTTPS (por ejemplo, `npx serve .`); los módulos ES pueden bloquearse al abrir `file://`.
 
-## Controles incluidos
+## Controles de formulario
+
+Estos controles heredan de `CustomControl`, reciben la clase `customControls` y crean un `input[type=hidden].cc-value` para enviar su valor al servidor.
 
 | Etiqueta | Descripción |
 |---|---|
@@ -21,10 +23,19 @@ Librería de controles HTML basada en Web Components nativos. No requiere jQuery
 | `<cc-checkbox>` | Casilla con valores configurables |
 | `<cc-toggle>` | Interruptor con valores configurables, como una casilla |
 | `<cc-textarea>` | Texto multilínea |
-| `<cc-grid>` | Tabla editable nativa |
-| `<cc-chart>` | Gráfica SVG (column, bar, line) |
+| `<cc-grid>` | Tabla editable; serializa todos sus registros |
 
-Todos los controles heredan de `CustomControl` y reciben la clase `customControls`.
+## Controles visuales
+
+Estos controles heredan de `CustomVisualControl`, usan la clase `customVisualControls` y no crean campos ocultos ni agregan valores a `FormData`.
+
+| Etiqueta | Descripción |
+|---|---|
+| `<cc-accordion>` | Contenedor de secciones `<details>`; `single` permite abrir una sección a la vez |
+| `<cc-tabs>` y `<cc-tab>` | Pestañas accesibles con navegación por flechas, Inicio y Fin |
+| `<cc-menu>` | Menú de navegación con enlaces y botones; `orientation="horizontal"` lo acomoda en fila |
+| `<cc-window>` | Panel visual con título y botón de cierre; se controla con `open`, `show()`, `close()` y `toggle()` |
+| `<cc-chart>` | Gráfica SVG (column, bar, line); visualiza datos sin enviarlos como campo de formulario |
 
 ## Instalación
 
@@ -63,14 +74,15 @@ Incluye `src/custom-controls.css` y carga el módulo:
 
   <cc-textarea name="Notas"></cc-textarea>
   <cc-grid name="Detalle"></cc-grid>
-  <cc-chart name="Grafica"></cc-chart>
   <button>Enviar</button>
 </form>
+
+<cc-chart title="Resumen"></cc-chart>
 ```
 
-Cada componente crea un `input[type=hidden].cc-value` como hijo directo del custom element. Ese input tiene el atributo `name` del componente y participa en `FormData` y en el envío convencional del formulario. El editor visual vive dentro del Shadow DOM.
+Cada control de formulario crea un `input[type=hidden].cc-value` como hijo directo del custom element. Ese input tiene el atributo `name` del componente y participa en `FormData` y en el envío convencional del formulario. El editor visual vive dentro del Shadow DOM.
 
-Todos los controles aceptan el atributo `tooltip`. El texto aparece al pasar el puntero o enfocar el control; en dispositivos táctiles se muestra al tocarlo y se cierra al perder el foco, pulsar Escape o después de unos segundos. En pantallas pequeñas se mantiene dentro del viewport y cerca del control.
+Los controles de formulario aceptan el atributo `tooltip`. El texto aparece al pasar el puntero o enfocar el control; en dispositivos táctiles se muestra al tocarlo y se cierra al perder el foco, pulsar Escape o después de unos segundos. En pantallas pequeñas se mantiene dentro del viewport y cerca del control.
 
 ## Controles de selección
 
@@ -163,7 +175,8 @@ Las funciones reciben `control`, `source`, `sourceField`, `field`, `value` (valo
 Los estilos internos consumen variables CSS heredables desde el elemento del control, por lo que se pueden establecer desde la página anfitriona. Coloca las reglas después de `custom-controls.css`:
 
 ```css
-.customControls {
+.customControls,
+.customVisualControls {
   --cc-control-bg: #f8fafc;
   --cc-text: #172554;
   --cc-control-border: #94a3b8;
@@ -174,6 +187,18 @@ Los estilos internos consumen variables CSS heredables desde el elemento del con
   --cc-tooltip-bg: #1e1b4b;
 }
 ```
+
+La librería incluye los temas `light`, `dark`, `ocean` y `forest`. El tema se aplica en cascada a todos los controles de formulario y visuales, y se puede cambiar en ejecución o declarar en HTML:
+
+```js
+import { CustomControlThemes } from "./src/custom-controls.js";
+
+CustomControlThemes.set("dark"); // Todo el documento
+CustomControlThemes.get(); // "dark", "ocean", etc.
+CustomControlThemes.reset(); // Regresa al estilo claro predeterminado
+```
+
+También puedes declararlo sin JavaScript con `<html data-cc-theme="forest">`. El tema se aplica globalmente a controles actuales y futuros. Los nombres disponibles están en `CustomControlThemes.THEMES`; un nombre no soportado produce un `TypeError`.
 
 Variables disponibles:
 
@@ -187,7 +212,7 @@ Variables disponibles:
 | Gráfica | `--cc-chart-bar`, `--cc-chart-axis` |
 | Tooltips | `--cc-tooltip-bg`, `--cc-tooltip-text`, `--cc-tooltip-bc`, `--cc-tooltip-max-width`, `--cc-tooltip-padding`, `--cc-tooltip-radius`, `--cc-tooltip-shadow`, `--cc-tooltip-font-size` |
 
-## API común
+## API de controles de formulario
 
 ```js
 control.getValue();
@@ -382,7 +407,7 @@ El `input[type=hidden]` guarda **todos** los registros en JSON. Los filtros, ord
 
 Las operaciones `addRow`, `deleteRow` y `deleteSelected` respetan las acciones habilitadas. La eliminación individual aparece en cada fila cuando `delete` está habilitado.
 
-## Chart
+## Chart visual
 
 ```js
 const chart = document.querySelector("cc-chart");
@@ -395,16 +420,45 @@ chart.setValue([
 ]);
 ```
 
-El hidden conserva los datos JSON suministrados al gráfico. El gráfico es de visualización; no es un editor de datos.
+El chart es solo de visualización: `getValue()` y `setValue()` consultan y actualizan los datos mostrados, pero no generan un campo oculto ni incluyen esos datos al enviar el formulario.
+
+## Controles visuales
+
+```html
+<cc-accordion single>
+  <details open>
+    <summary>Sección</summary>
+    <p>Contenido expandible</p>
+  </details>
+</cc-accordion>
+
+<cc-tabs>
+  <cc-tab label="Resumen">Contenido del resumen</cc-tab>
+  <cc-tab label="Detalles">Contenido de los detalles</cc-tab>
+</cc-tabs>
+
+<cc-menu label="Navegación" orientation="horizontal">
+  <a href="#inicio">Inicio</a>
+  <a href="#ayuda">Ayuda</a>
+</cc-menu>
+
+<cc-window id="ayuda" title="Ayuda" open>
+  <p>Contenido de la ventana</p>
+</cc-window>
+```
+
+`CustomVisuals.getAll()` devuelve los controles visuales y `CustomVisuals.get(id)` busca uno por su atributo `id`. No forman parte de `CustomControls.serialize()`, `CustomControls.validate()` ni del envío del formulario.
 
 ## Administrador
 
 ```js
-import { CustomControls } from "./src/custom-controls.js";
+import { CustomControls, CustomControlThemes, CustomVisuals } from "./src/custom-controls.js";
 
 const control = CustomControls.get("Nombre");
 const all = CustomControls.getAll();
 const values = CustomControls.serialize();
+const visualControls = CustomVisuals.getAll();
+CustomControlThemes.set("dark");
 
 CustomControls.setValues({
   Nombre: "Ana",
@@ -428,9 +482,9 @@ document.addEventListener("change", event => {
 
 ## Notas de envío
 
-- Los controles usan un hidden real, por lo que el navegador los incluye en `FormData`.
+- Solo los controles de formulario usan un hidden real, por lo que el navegador los incluye en `FormData`.
 - `disabled` se refleja también en el hidden, por lo que los campos deshabilitados no se envían, igual que los controles HTML nativos.
-- Los valores de Grid y Chart se serializan como JSON.
+- Los valores de Grid se serializan como JSON.
 - Para `cc-select multiple`, el hidden contiene un arreglo JSON.
 - Si se repite el mismo `name`, `FormData` conserva varias entradas; `CustomControls.serialize()` agrupa los nombres repetidos en arreglos.
 

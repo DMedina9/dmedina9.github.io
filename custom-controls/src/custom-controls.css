@@ -1,4 +1,5 @@
-.customControls {
+.customControls,
+.customVisualControls {
     display: block;
     box-sizing: border-box;
     margin-block: .35rem;
@@ -71,7 +72,142 @@
     --cc-tooltip-max-width: calc(100vw - 16px);
 }
 
+[data-cc-theme="light"] .customControls,
+[data-cc-theme="light"] .customVisualControls,
+.customControls[data-cc-theme="light"],
+.customVisualControls[data-cc-theme="light"] {
+    --cc-focus: #60a5fa;
+    --cc-text: #172033;
+    --cc-muted: #64748b;
+    --cc-control-bg: #fff;
+    --cc-input-bg: #fff;
+    --cc-control-border: #cbd5e1;
+    --cc-accent: #2563eb;
+    --cc-danger: #b91c1c;
+    --cc-autocomplete-active-bg: #e8eef6;
+    --cc-toggle-off-bg: #cbd5e1;
+    --cc-toggle-off-border: #94a3b8;
+    --cc-grid-border: #d5dbe5;
+    --cc-grid-row-border: #e2e8f0;
+    --cc-grid-header-bg: #f1f5f9;
+    --cc-grid-header-hover-bg: #e8eef6;
+    --cc-grid-cell-border: #eef2f6;
+    --cc-grid-filter-bg: #f8fafc;
+    --cc-grid-card-border: #dbe2ea;
+    --cc-grid-resizer: #64748b;
+    --cc-chart-bar: #3985d6;
+    --cc-chart-axis: #cbd5e1;
+    --cc-tooltip-bg: #000;
+    --cc-tooltip-text: #fff;
+    --cc-tooltip-bc: #334155;
+}
+
+[data-cc-theme="dark"] .customControls,
+[data-cc-theme="dark"] .customVisualControls,
+.customControls[data-cc-theme="dark"],
+.customVisualControls[data-cc-theme="dark"] {
+    --cc-focus: #93c5fd;
+    --cc-text: #e2e8f0;
+    --cc-muted: #a3b2c7;
+    --cc-control-bg: #172033;
+    --cc-input-bg: #111827;
+    --cc-control-border: #475569;
+    --cc-accent: #60a5fa;
+    --cc-danger: #f87171;
+    --cc-autocomplete-bg: #172033;
+    --cc-autocomplete-active-bg: #334155;
+    --cc-toggle-off-bg: #334155;
+    --cc-toggle-off-border: #64748b;
+    --cc-toggle-thumb-bg: #f8fafc;
+    --cc-button-bg: #1f2937;
+    --cc-button-text: #e2e8f0;
+    --cc-grid-border: #475569;
+    --cc-grid-row-border: #334155;
+    --cc-grid-header-bg: #1f2937;
+    --cc-grid-header-hover-bg: #334155;
+    --cc-grid-header-text: #f1f5f9;
+    --cc-grid-cell-border: #334155;
+    --cc-grid-filter-bg: #111827;
+    --cc-grid-card-bg: #111827;
+    --cc-grid-card-border: #475569;
+    --cc-grid-label: #a3b2c7;
+    --cc-grid-resizer: #94a3b8;
+    --cc-chart-bar: #60a5fa;
+    --cc-chart-axis: #475569;
+    --cc-tooltip-bg: #f8fafc;
+    --cc-tooltip-text: #111827;
+    --cc-tooltip-bc: #cbd5e1;
+}
+
+[data-cc-theme="ocean"] .customControls,
+[data-cc-theme="ocean"] .customVisualControls,
+.customControls[data-cc-theme="ocean"],
+.customVisualControls[data-cc-theme="ocean"] {
+    --cc-focus: #38bdf8;
+    --cc-text: #0c3548;
+    --cc-muted: #42687a;
+    --cc-control-bg: #f0f9ff;
+    --cc-input-bg: #fff;
+    --cc-control-border: #7dd3fc;
+    --cc-accent: #0369a1;
+    --cc-danger: #be123c;
+    --cc-autocomplete-active-bg: #e0f2fe;
+    --cc-toggle-off-bg: #bae6fd;
+    --cc-toggle-off-border: #7dd3fc;
+    --cc-grid-border: #7dd3fc;
+    --cc-grid-row-border: #ccebf9;
+    --cc-grid-header-bg: #e0f2fe;
+    --cc-grid-header-hover-bg: #bae6fd;
+    --cc-grid-cell-border: #d8f0fb;
+    --cc-grid-filter-bg: #f0f9ff;
+    --cc-grid-card-bg: #fff;
+    --cc-grid-card-border: #bae6fd;
+    --cc-grid-label: #42687a;
+    --cc-grid-resizer: #0284c7;
+    --cc-chart-bar: #0284c7;
+    --cc-chart-axis: #7dd3fc;
+    --cc-tooltip-bg: #082f49;
+    --cc-tooltip-text: #f0f9ff;
+    --cc-tooltip-bc: #0c4a6e;
+}
+
+[data-cc-theme="forest"] .customControls,
+[data-cc-theme="forest"] .customVisualControls,
+.customControls[data-cc-theme="forest"],
+.customVisualControls[data-cc-theme="forest"] {
+    --cc-focus: #4ade80;
+    --cc-text: #163326;
+    --cc-muted: #557363;
+    --cc-control-bg: #f1f8f3;
+    --cc-input-bg: #fff;
+    --cc-control-border: #9dbba5;
+    --cc-accent: #28744c;
+    --cc-danger: #b42318;
+    --cc-autocomplete-active-bg: #e0efe4;
+    --cc-toggle-off-bg: #c6dacb;
+    --cc-toggle-off-border: #9dbba5;
+    --cc-grid-border: #9dbba5;
+    --cc-grid-row-border: #d8e7dc;
+    --cc-grid-header-bg: #e6f1e9;
+    --cc-grid-header-hover-bg: #d4e8d9;
+    --cc-grid-cell-border: #e2eee5;
+    --cc-grid-filter-bg: #f4f9f5;
+    --cc-grid-card-bg: #fff;
+    --cc-grid-card-border: #c6dacb;
+    --cc-grid-label: #557363;
+    --cc-grid-resizer: #28744c;
+    --cc-chart-bar: #398457;
+    --cc-chart-axis: #9dbba5;
+    --cc-tooltip-bg: #163326;
+    --cc-tooltip-text: #f1f8f3;
+    --cc-tooltip-bc: #557363;
+}
+
 .customControls[hidden] {
+    display: none !important;
+}
+
+.customVisualControls[hidden] {
     display: none !important;
 }
 
